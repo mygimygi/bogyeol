@@ -71,10 +71,12 @@ function msg_(err) {
 
 function handle_(action, d) {
   d = d || {};
+  // 몇 초마다 오는 '바뀐 것 있나요?' 물음은 시트를 열지 않고 바로 답해요
+  if (action === 'list' && d.since && String(d.since) === String(CacheService.getScriptCache().get('ver') || '')) return { ok: true, same: true };
   ensure_();
-  if (action === 'list') return { ok: true, state: state_() };
+  if (action === 'list') return { ok: true, state: full_() };
   if (action === 'inbox') return inbox_(d);
-  if (action === 'login') { needPin_(d.pin); return { ok: true, state: state_() }; }
+  if (action === 'login') { needPin_(d.pin); return { ok: true, state: full_() }; }
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -96,11 +98,32 @@ function handle_(action, d) {
       else throw new Error('알 수 없는 요청이에요');
     }
     SpreadsheetApp.flush();
-    CacheService.getScriptCache().remove('state');
+    const cache = CacheService.getScriptCache();
+    cache.remove('state');
+    cache.put('ver', newVer_(), 21600); // 내용이 바뀌었다고 표시해 두면 다른 기기들이 몇 초 안에 새로 불러가요
   } finally {
     lock.releaseLock();
   }
-  return { ok: true, state: state_(), info: info };
+  return { ok: true, state: full_(), info: info };
+}
+
+/** 화면에 보낼 전체 내용 + 지금 버전 표시. */
+function full_() {
+  const s = state_();
+  s.ver = ver_();
+  return s;
+}
+
+/** 내용이 바뀔 때마다 새로 정하는 버전 표시예요. 없으면 새로 만들어요. */
+function ver_() {
+  const cache = CacheService.getScriptCache();
+  let v = cache.get('ver');
+  if (!v) { v = newVer_(); cache.put('ver', v, 21600); }
+  return v;
+}
+
+function newVer_() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
 /* ---------- 읽기 ---------- */
