@@ -165,6 +165,7 @@ button.pl{border:0;background:none;text-align:left;border-radius:12px;color:inhe
 .news li{display:flex;align-items:center;gap:8px}
 .news li::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:var(--blue)}
 .news li.gone::before{background:var(--redl)}.news li.back::before{background:var(--yel)}
+@media(max-width:640px){#pushAsk{flex-wrap:wrap}#pushAsk>div{flex:1 1 calc(100% - 52px)}#pushAsk>.btn{flex:1 1 0}}
 </style>
   <div class="news" id="pushAsk" hidden>
     <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></i>
