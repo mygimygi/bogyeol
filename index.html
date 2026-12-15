@@ -458,14 +458,27 @@ function apply(s){
   for(const r of s.requests||[])if(r.st!=='no'&&r.st!=='cx')R[r.id]=r;
   for(const b of s.blocks||[])B[`${b.date}_${b.p}`]=b;
   const H={};for(const h of s.holidays||[])H[h.date]=h.name;
-  LIVE.R=R;LIVE.B=B;LIVE.H=H;LIVE.S=s.settings||{};LIVE.vapid=s.vapid||'';last=new Date();live='ok';render();
+  LIVE.R=R;LIVE.B=B;LIVE.H=H;LIVE.S=s.settings||{};LIVE.vapid=s.vapid||'';if(s.ver)ver=s.ver;last=new Date();live='ok';render();
 }
-let loading=false;
-async function load(){
+let loading=false,ver='';
+/* full이 아니면 '바뀐 것 있나요?'만 물어요. 바뀌었을 때만 전체 내용을 받아요. */
+async function load(full){
   if(MODE==='demo'||loading)return;loading=true;
-  try{const r=await rpc('list');if(r&&r.ok)apply(r.state);else{live='err';rLive()}}
+  try{
+    const r=await rpc('list',!full&&ver?{since:ver}:{});
+    if(r&&r.ok&&r.same){last=new Date();if(live!=='ok'){live='ok';render()}else rLive()}
+    else if(r&&r.ok&&r.state)apply(r.state);else{live='err';rLive()}
+  }
   catch(e){live='err';rLive()}finally{loading=false}
 }
+/* 화면이 켜져 있으면 5초마다, 10분 넘게 아무것도 안 누르면 30초마다 확인해요. 화면이 꺼지면 쉬어요. */
+let lastAct=Date.now(),nTick=0;
+function poll(){
+  const idle=Date.now()-lastAct>600000;
+  if(document.visibilityState==='visible'&&navigator.onLine!==false){nTick++;load(nTick%12===0)}
+  setTimeout(poll,(idle?30000:5000)+Math.random()*800);
+}
+function wake(){const was=Date.now()-lastAct>600000;lastAct=Date.now();if(was)load()}
 async function send(action,data){
   if(K===DEMO)return demoDo(action,data);
   const r=await rpc(action,Object.assign({},data,pin?{pin}:{}));
@@ -509,7 +522,7 @@ function hideToast(){
 
 function rLive(){
   const hm=last?`${pad(last.getHours())}:${pad(last.getMinutes())}`:'';
-  const m={load:['','불러오는 중…'],ok:['ok',`${hm} 기준 · 자동 새로고침`],slow:['bad','연결이 늦어요 · 눌러서 다시 시도'],err:['bad','연결이 안 돼요 · 눌러서 다시 시도'],demo:['bad',MODE==='demo'?'미리보기 · 저장되지 않음':'예시 데이터 · 저장되지 않음']};
+  const m={load:['','불러오는 중…'],ok:['ok',`${hm} 기준 · 실시간`],slow:['bad','연결이 늦어요 · 눌러서 다시 시도'],err:['bad','연결이 안 돼요 · 눌러서 다시 시도'],demo:['bad',MODE==='demo'?'미리보기 · 저장되지 않음':'예시 데이터 · 저장되지 않음']};
   const[c,t]=K===DEMO?m.demo:m[live];const el=$('#live');el.className='live '+c;el.lastElementChild.textContent=t;
 }
 
@@ -775,7 +788,7 @@ async function run(el,fn,ok,undo){
 async function act(el){
   const a=el.dataset.act,id=el.dataset.id,r=id?K.R[id]:null;
   if(a==='close')return el.closest('dialog').close();
-  if(a==='reload'){if(K===LIVE){if(live!=='ok'){live='load';rLive()}await load();if(live==='ok')toast('새로 불러왔어요')}return}
+  if(a==='reload'){if(K===LIVE){if(live!=='ok'){live='load';rLive()}await load(true);if(live==='ok')toast('새로 불러왔어요')}return}
   if(a==='prev'||a==='next'){wk=addD(wk,a==='prev'?-7:7);sel=0;return render()}
   if(a==='now'){wk=thisWeek();sel=tIdx();return render()}
   if(a==='sel'){sel=+el.dataset.i;return rGrid()}
@@ -917,8 +930,10 @@ else{
   const tm=setTimeout(()=>{if(live==='load'){live='slow';rLive()}},10000);
   load().then(()=>clearTimeout(tm));
   if(pin)rpc('login',{pin}).then(r=>{if(!r||!r.ok){setPin('');tabSet=false;render()}}).catch(()=>{});
-  setInterval(()=>{if(document.visibilityState==='visible')load()},30000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+  setTimeout(poll,5000);
+  for(const ev of['pointerdown','keydown','touchstart','wheel'])addEventListener(ev,wake,{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lastAct=Date.now();load(true)}});
+  addEventListener('online',()=>load(true));
 }
 }
 </script>
