@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보결 신청</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="보결 신청">
+<meta name="claude:search" content="초등학교 선생님들이 보결전담 교사에게 수업을 대신 맡길 날짜와 교시를 신청하고, 보결전담 교사가 비밀번호로 로그인해 신청을 확정하거나 반려하는 주간 시간표입니다. 빈 칸을 눌러 과목·사유·수업 안내를 적어 보내면 확정된 보결은 파란 칸, 대기 중인 신청은 노란 칸, 보결 불가 시간은 빨간 줄무늬 칸으로 보입니다. 흰 바탕과 파란색의 iOS 캘린더 같은 깔끔한 화면이며 보결 신청서, 보강 예약표, 대체 수업 신청이라고도 부릅니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mut:#6e6e73;--sep:rgba(60,60,67,.14);--fill:rgba(118,118,128,.12);--fill2:#f5f5f7;--blue:#0071e3;--blue2:#0062c4;--tint:rgba(0,113,227,.1);--yel:#ffcc00;--yelbg:#fff3bf;--yelt:#4d3800;--amb:#9a6f00;--red:#d70015;--redl:#ff3b30;--redbg:#fff1f0;--sh:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06)}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:2px}
+.w{max-width:1480px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--fill);color:var(--blue);font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;transition:background .15s,transform .1s}
+.btn:hover:not(:disabled){background:rgba(118,118,128,.2)}.btn:active:not(:disabled){transform:scale(.97)}.btn:disabled{opacity:.4}
+.btn.pri{background:var(--blue);color:#fff}.btn.pri:hover:not(:disabled){background:var(--blue2)}
+.btn.tn{background:var(--tint)}.btn.tn:hover:not(:disabled){background:rgba(0,113,227,.16)}.btn.dg{color:var(--red)}
+.ib.on{background:var(--blue);color:#fff}.ib.on:hover:not(:disabled){background:var(--blue2)}
+.ib{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--fill);color:var(--blue);display:grid;place-items:center;transition:background .15s}.ib:hover:not(:disabled){background:rgba(118,118,128,.2)}.ib:disabled{opacity:.35}
+.hint{margin:0;color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:rgba(242,242,247,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 1px 0 transparent;transition:box-shadow .2s}
+.nav.sc{box-shadow:0 1px 0 var(--sep)}
+.nav .w{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px}
+.app{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;white-space:nowrap}
+.app i{width:32px;height:32px;border-radius:9px;background:linear-gradient(180deg,#3b95ff,#0062c4);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,60,140,.3)}
+.nr{display:flex;align-items:center;gap:8px}
+.role{font-size:13px;font-weight:600;color:var(--blue);background:var(--tint);padding:5px 11px;border-radius:999px;white-space:nowrap}
+.demo{margin-top:8px;background:var(--tint);color:#00458a;border-radius:16px;padding:12px 12px 12px 18px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:15px;font-weight:500}
+.hero{padding-block:14px 18px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.sch{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:15px;color:var(--mut);font-weight:500}
+.live{display:inline-flex;gap:6px;align-items:center;background:none;border:0;padding:0;min-height:32px;color:var(--mut);font-size:14px}
+.live i{width:7px;height:7px;border-radius:50%;background:#c7c7cc}.live.ok i{background:var(--blue)}.live.bad{color:var(--amb)}.live.bad i{background:var(--yel)}
+.lk{border:0;background:none;padding:0;min-height:32px;color:var(--blue);font-size:14px;font-weight:500}
+h1{font-size:clamp(32px,4vw,40px);font-weight:700;letter-spacing:-.035em;line-height:1.05;margin:2px 0 6px}
+.sub{margin:0;color:var(--mut);font-size:15px;max-width:60ch}
+.hr{display:flex;align-items:stretch;gap:10px}
+.acts{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.wid{display:grid;grid-template-columns:repeat(3,128px);gap:10px}
+.wid div{background:var(--card);border-radius:18px;padding:10px 14px;box-shadow:var(--sh);display:flex;flex-direction:column;justify-content:center}
+.wid span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.wid span i{width:8px;height:8px;border-radius:50%;flex:none}
+.wid b{display:block;font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:4px}
+#sOk{color:var(--blue)}#sW{color:var(--amb)}
+@media(max-width:860px){.hr{width:100%;flex-wrap:wrap}.wid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.acts{flex-direction:row;flex-wrap:wrap}}
+@media(max-width:560px){.role{display:none}.wid b{font-size:26px}}
+</style>
+<nav class="nav" id="nav"><div class="w">
+  <div class="app"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><span>보결 신청</span></div>
+  <div class="nr">
+    <span class="role" id="hRole" hidden>보결전담 화면</span>
+    <button class="ib" type="button" data-act="bell" id="bellB" aria-label="알림 설정" title="알림" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+    <button class="btn tn" type="button" data-act="login" id="inB">보결전담 로그인</button>
+    <button class="ib" type="button" data-act="set" id="setB" aria-label="설정" title="설정" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="btn" type="button" data-act="logout" id="outB" hidden>로그아웃</button>
+  </div>
+</div></nav>
+
+<div class="w">
+  <div class="demo" id="demo" hidden><span id="demoT"></span><button type="button" class="btn pri" data-act="live" id="demoB">실제 화면으로</button></div>
+  <header class="hero">
+    <div>
+      <div class="sch"><span id="hSch">우리 학교</span><button type="button" class="live" id="live" data-act="reload" title="지금 새로고침"><i></i><span>불러오는 중…</span></button><button type="button" class="lk" data-act="demo" id="demoGo" hidden>예시로 둘러보기</button></div>
+      <h1>보결 신청</h1>
+      <p class="sub" id="hSub">수업을 비우게 되는 시간을 골라 보결전담 선생님께 신청하세요. 확정되면 시간표에 파란색으로 표시돼요.</p>
+    </div>
+    <div class="hr">
+    <div class="wid">
+      <div><span><i style="background:var(--blue)"></i>이 주 확정</span><b id="sOk">0</b></div>
+      <div><span><i style="background:var(--yel)"></i>확정 대기</span><b id="sW">0</b></div>
+      <div><span><i style="background:#c7c7cc"></i>남은 빈 시간</span><b id="sF">0</b></div>
+    </div>
+      <div class="acts">
+        <button class="btn pri" type="button" data-act="new" id="newB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>보결 신청하기</button>
+        <button class="btn tn" type="button" data-act="notice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-7A2.5 2.5 0 0 0 4 5.5v9A2.5 2.5 0 0 0 6.5 17H8"/></svg>안내문 만들기</button>
+      </div>
+    </div>
+  </header>
+
+<style>
+.wkc{background:var(--card);border-radius:26px;box-shadow:var(--sh);padding:clamp(14px,2vw,24px)}
+.wh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+#rng{margin:0;font-size:24px;font-weight:700;letter-spacing:-.03em}
+.wh .hint{margin-top:2px}
+.wn{display:flex;align-items:center;gap:8px}
+.wn .btn{min-height:44px;padding:0 18px}
+.wk{display:grid;grid-template-columns:72px repeat(5,minmax(0,1fr));gap:6px}
+.hd{border:0;background:none;padding:4px 4px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut);font-size:13px;font-weight:600}
+.hd b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:600;color:var(--ink);transition:background .15s}
+button.hd:hover b{background:var(--fill)}
+.hd.td{color:var(--blue)}.hd.td b,button.hd.td:hover b{background:var(--blue);color:#fff}
+.pl{display:flex;flex-direction:column;justify-content:center;font-weight:600;font-size:15px;padding-left:2px}
+.pl small{font-weight:400;color:var(--mut);font-size:13px}
+.c{min-height:76px;border-radius:14px;border:0;background:var(--fill2);padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:1px;overflow:hidden;transition:background .15s,transform .12s}
+.c:hover:not(:disabled){background:#eaf3fe}.c:active:not(:disabled){transform:scale(.98)}
+.add{margin:auto;color:var(--blue);font-size:15px;font-weight:600;opacity:0;transition:opacity .15s}
+.c:hover .add,.c:focus-visible .add{opacity:1}
+.c.past{opacity:.45}.c:disabled{opacity:.5}
+.c.ok{background:var(--blue);color:#fff}.c.ok:hover:not(:disabled){background:var(--blue2)}
+.c.wait{background:var(--yelbg);box-shadow:inset 0 0 0 1.5px #f0c000;color:var(--yelt)}.c.wait:hover:not(:disabled){background:#ffeb99}
+.c.blk,.bn{background:repeating-linear-gradient(135deg,rgba(255,59,48,.15) 0 6px,rgba(255,59,48,.04) 6px 13px),var(--redbg);color:var(--red)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;margin-bottom:3px}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok .tag{color:rgba(255,255,255,.82)}.wait .tag{color:var(--yelt)}.wait .tag::before{background:#e0a400}.blk .tag{color:var(--red)}
+.c .t{font-size:16px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wait .t{color:var(--yelt)}
+.c .m{font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+.lunch{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;padding:2px}
+.lunch::after{content:"";flex:1;height:1px;background:var(--sep)}
+.dtabs{display:none;margin:0 -4px 12px}
+.dtabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--mut);padding:2px 0;min-height:64px}
+.dtabs b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:600;color:var(--ink)}
+.dtabs .td,.dtabs .td b{color:var(--blue)}.dtabs .on b{background:var(--blue);color:#fff}
+.wkc.bmode{box-shadow:0 0 0 2px var(--redl),var(--sh)}
+.bmode .add{opacity:1;color:var(--red)}
+.bmode .c:not(:disabled):not(.blk):not(.ok):not(.un):hover{background:var(--redbg)}
+.c.pk{box-shadow:inset 0 0 0 2px var(--redl)}
+.c.hol,.c.hol:disabled{opacity:1;background:#fff;box-shadow:inset 0 0 0 1px rgba(215,0,21,.2);color:var(--red);cursor:default}.c.hol.past{opacity:.45}
+.c.hol .t{font-size:15px}
+.hd.hol,.hd.hol b{color:var(--red)}
+.hd small{display:block;max-width:100%;font-size:11px;font-weight:600;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+.dtabs .hol,.dtabs .hol:not(.on) b{color:var(--red)}
+.c.un{background:#fff;box-shadow:inset 0 0 0 2px rgba(60,60,67,.3);color:var(--mut)}.un .tag{color:var(--mut)}
+button.pl{border:0;background:none;text-align:left;border-radius:12px;color:inherit}button.pl:hover{background:var(--redbg)}
+.bmode .hd:hover b{background:var(--redbg)}
+@media(min-width:641px){#pdB{display:none!important}}
+@media(max-width:640px){
+.wkc{border-radius:22px}.wh .hint{display:none}#rng{font-size:21px}
+.wk{grid-template-columns:60px minmax(0,1fr)}.wk .hd{display:none}.dtabs{display:flex}.add{opacity:1}
+.wk[data-sel="0"] .c:not([data-d="0"]),.wk[data-sel="1"] .c:not([data-d="1"]),.wk[data-sel="2"] .c:not([data-d="2"]),.wk[data-sel="3"] .c:not([data-d="3"]),.wk[data-sel="4"] .c:not([data-d="4"]){display:none}}
+</style>
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:20px;align-items:start;margin-bottom:56px}
+.lp{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:sticky;top:72px;max-height:calc(100dvh - 88px);display:flex;flex-direction:column;overflow:hidden}
+.lph{padding:18px 16px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--sep)}
+.lph h2{font-size:22px}
+.lph .seg button{flex:1;padding:0 8px}
+.lpb{flex:1;overflow:auto;overscroll-behavior:contain;padding-bottom:8px}
+.lp .gh{position:sticky;top:0;z-index:1;margin:0;padding:12px 16px 6px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.lp .gl{box-shadow:none;border-radius:0;background:none}
+.lp .row{padding:12px 16px}
+.lp .empty{box-shadow:none;margin:16px;background:var(--fill2);border-radius:16px}
+@media(max-width:1100px){.main{grid-template-columns:minmax(0,1fr)}.lp{position:static;max-height:none}.lpb{overflow:visible}}
+</style>
+<style>
+.news{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:20px;box-shadow:var(--sh),0 0 0 2px var(--tint);padding:14px 16px;margin-bottom:16px;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+.news>i{flex:none;width:38px;height:38px;border-radius:50%;background:var(--blue);display:grid;place-items:center;align-self:flex-start}
+.news>div{flex:1}
+.news b{font-size:15px}
+.news ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:16px}
+.news li{display:flex;align-items:center;gap:8px}
+.news li::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:var(--blue)}
+.news li.gone::before{background:var(--redl)}.news li.back::before{background:var(--yel)}
+</style>
+  <div class="news" id="pushAsk" hidden>
+    <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></i>
+    <div><b>결과를 알림으로 받아 보세요</b><ul><li>내 신청이 확정되거나 반려되면 이 기기로 바로 알려 드려요.</li></ul></div>
+    <button type="button" class="btn pri" data-act="pushask">알림 켜기</button><button type="button" class="btn" data-act="pushno">괜찮아요</button>
+  </div>
+  <div class="news" id="news" hidden role="status">
+    <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></i>
+    <div><b>내 신청 소식</b><ul id="newsL"></ul></div>
+    <button type="button" class="btn tn" data-act="ack">확인</button>
+  </div>
+  <div class="main">
+  <section class="wkc" id="wkc" aria-label="주간 보결 시간표">
+    <div class="wh">
+      <div><h2 id="rng"></h2><p class="hint" id="wHint"></p><button type="button" class="lk" data-act="pickday" id="pdB" hidden>이 날 전부 고르기</button></div>
+      <div class="wn">
+        <button class="btn dg" type="button" data-act="bm" id="bmB" hidden>보결 불가 정하기</button>
+        <button class="ib" type="button" data-act="prev" aria-label="이전 주"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="btn" type="button" data-act="now" id="nowB">오늘</button>
+        <button class="ib" type="button" data-act="next" aria-label="다음 주"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+    </div>
+    <div class="dtabs" id="dt"></div>
+    <div class="wk" id="wk" data-sel="0"></div>
+  </section>
+  <aside class="lp" aria-label="신청 목록">
+    <div class="lph"><h2>신청 목록</h2><div class="seg" id="tabs" role="tablist" aria-label="신청 목록 보기"></div></div>
+    <div class="lpb" id="list"></div>
+  </aside>
+  </div>
+</div>
+
+<style>
+.lh{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between}
+h2{font-size:28px;font-weight:700;letter-spacing:-.03em;margin:0}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;gap:2px;overflow-x:auto;max-width:100%}
+.seg button{border:0;background:none;border-radius:9px;min-height:40px;padding:0 14px;font-size:15px;font-weight:600;white-space:nowrap;transition:background .15s}
+.seg .on{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+.seg em{font-style:normal;color:var(--mut);margin-left:5px;font-weight:500}.seg em.pk{color:var(--yelt);background:var(--yel);border-radius:999px;padding:0 7px;font-weight:700}
+.gh{font-size:14px;font-weight:600;color:var(--mut);margin:24px 16px 8px}.gh.td{color:var(--blue)}
+.gl{background:var(--card);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+dialog .gl{box-shadow:none;border-radius:14px}
+.row{display:flex;gap:14px;padding:14px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:74px;right:0;height:1px;background:var(--sep)}
+.pb{flex:none;width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:18px;line-height:1}
+.pb small{font-size:10px;font-weight:600;margin-top:3px}
+.row.ok .pb{background:var(--blue);color:#fff}.row.wait .pb{background:var(--yelbg);color:var(--yelt)}.row.cx .pb,.row.no .pb{background:var(--fill);color:var(--mut)}
+.rb{flex:1;display:flex;flex-direction:column;gap:6px}
+.rt{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.rt b{font-size:17px;font-weight:600;line-height:1.35}
+.row.cx .rt b{color:var(--mut);text-decoration:line-through}
+.rs{font-size:15px;color:var(--mut);margin-top:-5px}
+.st{flex:none;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.st.ok{background:var(--blue);color:#fff}.st.wait{background:var(--yel);color:var(--yelt)}.st.no{background:#ffebee;color:var(--red)}.st.cx{background:var(--fill);color:var(--mut)}
+.memo{font-size:15px;background:var(--fill2);border-radius:10px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--blue)}
+.warn{font-size:14px;font-weight:600;color:var(--amb)}
+.ca{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.ca .btn{min-height:40px;padding:0 16px;font-size:15px}
+.empty{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:40px 20px;text-align:center;color:var(--mut);margin-top:18px}
+dialog .empty{box-shadow:none;border-radius:14px;margin:0}
+</style>
+
+<style>
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(249,249,251,.92);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -1px 0 var(--sep),0 -10px 30px rgba(0,0,0,.06);padding:12px 0 calc(12px + env(safe-area-inset-bottom));animation:barup .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes barup{from{transform:translateY(100%)}}
+.bbw{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bbi{flex:1 1 260px;display:flex;flex-direction:column;line-height:1.35}
+.bbi b{font-size:17px;color:var(--red)}.bbi span{font-size:13px;color:var(--mut)}
+.bbin{min-height:44px;border-radius:12px;border:0;background:var(--fill);padding:0 12px;font-size:16px}
+#bbNote{flex:1 1 200px}#bbRep{flex:none;color:var(--blue);font-weight:600;cursor:pointer}
+.bbb{display:flex;gap:8px;margin-left:auto}
+body.bm-on{padding-bottom:190px}
+</style>
+<div class="bbar" id="bbar" hidden><div class="w bbw">
+  <div class="bbi"><b id="bbN">고른 칸이 없어요</b><span>막을 칸을 누르세요. 요일이나 교시를 누르면 한 줄을 한꺼번에 골라요. 이미 막힌 칸을 누르면 풀어요.</span></div>
+  <input class="bbin" id="bbNote" maxlength="60" placeholder="사유 (예: 교내 협의회)" aria-label="보결 불가 사유">
+  <select class="bbin" id="bbRep" aria-label="매주 반복"><option value="1">반복 안 함</option><option value="2">2주 동안 매주</option><option value="4">4주 동안 매주</option><option value="8">8주 동안 매주</option><option value="12">12주 동안 매주</option></select>
+  <div class="bbb"><button type="button" class="btn" data-act="bmcancel">취소</button><button type="button" class="btn pri" data-act="bmsave" id="bbGo">저장</button></div>
+</div></div>
+
+<style>
+dialog{border:0;padding:0;border-radius:22px;background:var(--bg);color:var(--ink);width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.28)}
+dialog::backdrop{background:rgba(0,0,0,.32)}
+dialog[open]{animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:translateY(20px) scale(.98);opacity:0}}
+.dw{display:flex;flex-direction:column;max-height:calc(100dvh - 32px);margin:0}
+.nb{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:8px;min-height:58px;border-bottom:1px solid var(--sep);background:rgba(249,249,251,.94)}
+.nb h3{margin:0;font-size:17px;font-weight:600;text-align:center;line-height:1.25}
+.nb h3 small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.tb{border:0;background:none;color:var(--blue);font-size:17px;min-height:44px;padding:0 12px;justify-self:start;border-radius:10px;white-space:nowrap}
+.tb:hover:not(:disabled){background:var(--tint)}.tb.r{justify-self:end;font-weight:600}.tb:disabled{color:#b8b8bd}
+.db{padding:16px;overflow:auto;display:flex;flex-direction:column}.db>*{flex:none}
+.lb{font-size:13px;color:var(--mut);margin:20px 16px 7px}
+.gs{background:var(--card);border-radius:14px;overflow:hidden}
+.gp{padding:12px}
+.fr{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;position:relative}
+.fr+.fr::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
+.fr>span{flex:none}
+.fi{flex:1;margin-left:auto;text-align:right;border:0;background:none;min-height:46px;padding:0;font-size:17px;outline-offset:-3px;border-radius:6px}
+.fi::placeholder{color:#b0b0b5}
+select.fi{appearance:none;-webkit-appearance:none;color:var(--blue);cursor:pointer;text-align-last:right;padding-right:2px}
+input[type=date].fi,input[type=time].fi{flex:none;color:var(--blue)}
+.ta{display:block;width:100%;border:0;background:none;padding:12px 16px;min-height:110px;resize:vertical;font-size:16px;line-height:1.5;outline-offset:-3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:0 16px;border-radius:999px;border:0;background:var(--fill);font-size:15px;font-weight:500;transition:background .15s}
+.chip:hover:not(:disabled){background:rgba(118,118,128,.2)}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff}.chip:disabled{opacity:.35}
+.pp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pp .chip{border-radius:12px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;font-weight:600;font-size:16px;padding:4px}
+.pp small{font-size:12px;font-weight:500;color:var(--mut)}
+.pp [aria-pressed=true] small{color:rgba(255,255,255,.85)}
+.pp .busy small{color:var(--amb)}.pp .busy[aria-pressed=true] small{color:rgba(255,255,255,.9)}.pp .chip:disabled small{text-decoration:line-through}
+.pm{color:var(--amb);font-size:13px;margin:8px 16px 0}.pm:empty{display:none}
+.err{margin:14px 4px 0;color:var(--red);font-size:15px;font-weight:500;text-align:center}.err:empty{display:none}
+.bn{border-radius:14px;padding:12px 16px;margin-bottom:12px;font-size:15px}
+.sf{display:flex;flex-direction:column;gap:8px;padding:12px 16px 16px}.sf:empty{display:none}
+.sf .btn{width:100%;min-height:52px;border-radius:14px;font-size:17px}
+#nT{min-height:210px}
+dialog.al{width:min(300px,calc(100vw - 48px));border-radius:18px;background:rgba(246,246,248,.97);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+.ab{padding:22px 18px 16px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.ab h3{margin:0;font-size:17px;font-weight:600}
+.ab p{margin:0;font-size:14px;line-height:1.4}
+.ai{border:0;border-radius:9px;background:#fff;box-shadow:inset 0 0 0 1px var(--sep);padding:9px 11px;font-size:15px;width:100%;min-height:40px;margin-top:8px;text-align:left}
+textarea.ai{min-height:70px;resize:none}
+.abt{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--sep)}
+.abt button{border:0;background:none;min-height:48px;font-size:17px;color:var(--blue)}
+.abt button+button{border-left:1px solid var(--sep);font-weight:600}
+.abt button:hover{background:rgba(0,0,0,.04)}.abt .dg{color:var(--red)}
+#toast{position:fixed;inset:calc(14px + env(safe-area-inset-top)) auto auto 50%;transform:translate(-50%,-10px);margin:0;border:0;padding:11px 18px 11px 12px;border-radius:999px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--ink);font-size:15px;font-weight:600;box-shadow:0 10px 34px rgba(0,0,0,.16);display:flex;align-items:center;gap:9px;opacity:0;transition:opacity .2s,transform .25s;pointer-events:none;max-width:calc(100vw - 32px);overflow:visible}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{border:0;background:var(--tint);color:var(--blue);font-weight:600;font-size:14px;border-radius:999px;min-height:34px;padding:0 14px;margin-left:4px}
+#toast i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--blue);display:grid;place-items:center}#toast.bad i{background:var(--red)}
+@media(max-width:640px){
+dialog:not(.al){width:100%;max-width:100%;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:94dvh}
+dialog:not(.al) .dw{max-height:94dvh}
+dialog:not(.al)[open]{animation:sheet .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes sheet{from{transform:translateY(100%)}}
+.db,.sf{padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
+</style>
+
+<dialog id="sDlg"><div class="dw">
+  <div class="nb"><span></span><h3><span id="sT"></span><small id="sM"></small></h3><button type="button" class="tb r" data-act="close">닫기</button></div>
+  <div class="db" id="sB"></div>
+  <div class="sf" id="sFt"></div>
+</div></dialog>
+
+<dialog id="fDlg"><form class="dw" id="fm" novalidate>
+  <div class="nb"><button type="button" class="tb" data-act="close">취소</button><h3>보결 신청</h3><button class="tb r" id="fGo" type="submit">보내기</button></div>
+  <div class="db">
+    <div class="gs">
+      <label class="fr"><span>성함</span><input class="fi" id="fWho" maxlength="20" autocomplete="off" placeholder="선생님 성함"></label>
+      <label class="fr"><span>학년</span><select class="fi" id="fG"></select></label>
+      <label class="fr"><span>반</span><select class="fi" id="fC"></select></label>
+      <label class="fr"><span>날짜</span><input class="fi" type="date" id="fD"></label>
+    </div>
+    <div class="gs" style="margin-top:12px"><label class="fr"><span>메일</span><input class="fi" type="email" id="fMail" maxlength="100" autocomplete="email" inputmode="email" placeholder="선택 · 결과를 받을 주소"></label></div>
+    <p class="lb" style="margin-top:7px">메일을 적으면 확정되거나 반려됐을 때 메일로 알려 드려요. 주소는 다른 선생님께 보이지 않아요.</p>
+    <p class="lb">교시 · 여러 개 고를 수 있어요</p>
+    <div class="gs gp"><div class="pp" id="fP"></div></div>
+    <p class="pm" id="fPm"></p>
+    <p class="lb">과목</p>
+    <div class="gs gp"><div class="chips" id="fS"></div></div>
+    <p class="lb">사유</p>
+    <div class="gs gp"><div class="chips" id="fY"></div></div>
+    <p class="lb">수업 안내</p>
+    <div class="gs"><textarea class="ta" id="fM" maxlength="600" placeholder="교과서 쪽수, 활동 내용, 준비물, 학생 유의사항 등"></textarea></div>
+    <p class="err" id="fE" role="alert"></p>
+  </div>
+</form></dialog>
+
+<dialog id="nDlg"><div class="dw">
+  <div class="nb"><button type="button" class="tb" data-act="close">닫기</button><h3>보결 안내문</h3><button type="button" class="tb r" id="nC">복사</button></div>
+  <div class="db">
+    <div class="gs"><label class="fr"><span>날짜</span><input class="fi" type="date" id="nD"></label></div>
+    <p class="lb">메신저에 붙여 넣을 글</p>
+    <div class="gs"><textarea class="ta" id="nT" readonly aria-label="안내문 내용"></textarea></div>
+  </div>
+</div></dialog>
+
+<dialog id="cDlg"><form class="dw" id="cf" novalidate>
+  <div class="nb"><button type="button" class="tb" data-act="close">취소</button><h3>설정</h3><button class="tb r" type="submit">저장</button></div>
+  <div class="db">
+    <div class="gs">
+      <label class="fr"><span>학교 이름</span><input class="fi" id="cS" maxlength="30" placeholder="햇살초등학교"></label>
+      <label class="fr"><span>보결전담</span><input class="fi" id="cN" maxlength="20" placeholder="선생님 성함"></label>
+    </div>
+    <p class="lb">교시 시작 시각</p>
+    <div class="gs" id="cT"></div>
+    <p class="lb">바꾼 내용은 모든 선생님 화면에 함께 적용돼요. 보결전담 비밀번호는 구글 시트의 ‘설정’ 탭에서 바꿀 수 있어요.</p>
+    <p class="err" id="cE" role="alert"></p>
+  </div>
+</form></dialog>
+
+<style>
+.pv{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 8px 4px}
+.pv>i{width:64px;height:64px;border-radius:18px;background:linear-gradient(180deg,#3b95ff,#0062c4);display:grid;place-items:center;margin-bottom:6px}
+.pv>i.off{background:var(--fill);color:var(--mut)}
+.pv h4{margin:0;font-size:20px;font-weight:700}
+.pv p{margin:0;color:var(--mut);font-size:15px;max-width:36ch}
+.st2{list-style:none;counter-reset:s;margin:18px 0 0;padding:0;background:var(--card);border-radius:14px;overflow:hidden}
+.st2 li{counter-increment:s;display:flex;gap:12px;align-items:center;padding:12px 16px;position:relative;font-size:16px;text-align:left}
+.st2 li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
+.st2 li+li::after{content:"";position:absolute;top:0;left:54px;right:0;height:1px;background:var(--sep)}
+</style>
+<dialog id="pDlg"><div class="dw">
+  <div class="nb"><span></span><h3>알림</h3><button type="button" class="tb r" data-act="close">닫기</button></div>
+  <div class="db" id="pB"></div>
+  <div class="sf" id="pF"></div>
+</div></dialog>
+
+<dialog id="aDlg" class="al">
+  <div class="ab"><h3 id="aT"></h3><p id="aM"></p><textarea class="ai" id="aI" maxlength="200" aria-label="메모"></textarea><input class="ai" id="aP" type="password" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호"></div>
+  <div class="abt"><button type="button" id="aNo">취소</button><button type="button" id="aOk">확인</button></div>
+</dialog>
+
+<div id="toast" popover="manual" role="status" aria-live="polite"><i id="toastI"></i><span id="toastT"></span><button type="button" id="toastU" hidden>되돌리기</button></div>
+
+<script src="config.js"></script>
+<script>
+{
+/* GitHub Pages처럼 다른 곳에 올릴 때만 Apps Script 웹 앱 주소(…/exec)를 넣으세요. Apps Script 안에서 쓸 때는 비워 두세요. */
+const API_URL=(typeof BOGYEOL_API==='string'&&BOGYEOL_API.trim())||'';
+const ON_GITHUB=typeof BOGYEOL_API==='string';
+
+const GAS=!!(window.google&&google.script&&google.script.run);
+const MODE=GAS?'gas':API_URL?'url':'demo';
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a||2000,(b||1)-1,c||1)};
+const addD=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const DN='일월화수목금토';
+const md=s=>{const d=pd(s);return `${d.getMonth()+1}월 ${d.getDate()}일 (${DN[d.getDay()]})`};
+const today=()=>ymd(new Date());
+const thisWeek=()=>{const n=new Date(),w=n.getDay();let m=addD(n,-((w+6)%7));if(w===0||w===6)m=addD(m,7);return m};
+const tIdx=()=>{const w=new Date().getDay();return w>=1&&w<=5?w-1:0};
+const nextSchoolDay=()=>{let d=addD(new Date(),0);while(d.getDay()===0||d.getDay()===6||K.H[ymd(d)])d=addD(d,1);return ymd(d)};
+const rnd=n=>{try{return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('')}catch(e){let s='';while(s.length<n*2)s+=Math.random().toString(16).slice(2);return s.slice(0,n*2)}};
+const P=[1,2,3,4,5,6];
+const DEF_T=['09:00','09:50','10:50','11:40','13:20','14:10'];
+const SUBJ=['국어','수학','사회','과학','영어','체육','음악','미술','도덕','실과','통합','창체','기타'];
+const WHY=['출장','연수','병가','조퇴','연가','공가','기타'];
+const ST={ok:'확정',wait:'대기',no:'반려',cx:'취소'};
+const EMPTY={wait:'확정을 기다리는 신청이 없어요.',ok:'앞으로 확정된 보결이 없어요.',mine:'이 기기에서 보낸 신청이 여기에 보여요. 위 시간표에서 빈 칸을 눌러 신청해 보세요.',all:'아직 들어온 신청이 없어요.'};
+const IC_OK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IC_BAD='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"><path d="M12 6v8M12 18.5v.5"/></svg>';
+
+/* 법정 공휴일(대체공휴일 포함). 실제 화면에서는 구글 시트 '휴일' 탭을 쓰고, 미리보기에서만 이 목록을 써요. */
+const DEF_HOL=Object.fromEntries([["2026-01-01", "신정"], ["2026-02-16", "설날 연휴"], ["2026-02-17", "설날"], ["2026-02-18", "설날 연휴"], ["2026-03-01", "삼일절"], ["2026-03-02", "대체공휴일(삼일절)"], ["2026-05-01", "노동절"], ["2026-05-05", "어린이날"], ["2026-05-24", "부처님오신날"], ["2026-05-25", "대체공휴일(부처님오신날)"], ["2026-06-03", "지방선거일"], ["2026-06-06", "현충일"], ["2026-07-17", "제헌절"], ["2026-08-15", "광복절"], ["2026-08-17", "대체공휴일(광복절)"], ["2026-09-24", "추석 연휴"], ["2026-09-25", "추석"], ["2026-09-26", "추석 연휴"], ["2026-10-03", "개천절"], ["2026-10-05", "대체공휴일(개천절)"], ["2026-10-09", "한글날"], ["2026-12-25", "성탄절"], ["2027-01-01", "신정"], ["2027-02-06", "설날 연휴"], ["2027-02-07", "설날"], ["2027-02-08", "설날 연휴"], ["2027-02-09", "대체공휴일(설날)"], ["2027-03-01", "삼일절"], ["2027-05-01", "노동절"], ["2027-05-03", "대체공휴일(노동절)"], ["2027-05-05", "어린이날"], ["2027-05-13", "부처님오신날"], ["2027-06-06", "현충일"], ["2027-07-17", "제헌절"], ["2027-07-19", "대체공휴일(제헌절)"], ["2027-08-15", "광복절"], ["2027-08-16", "대체공휴일(광복절)"], ["2027-09-14", "추석 연휴"], ["2027-09-15", "추석"], ["2027-09-16", "추석 연휴"], ["2027-10-03", "개천절"], ["2027-10-04", "대체공휴일(개천절)"], ["2027-10-09", "한글날"], ["2027-10-11", "대체공휴일(한글날)"], ["2027-12-25", "성탄절"], ["2027-12-27", "대체공휴일(성탄절)"]]);
+const LIVE={R:{},B:{},S:{},H:{}},DEMO={R:{},B:{},S:{},H:DEF_HOL};
+let K=MODE==='demo'?DEMO:LIVE,live='load',last=null,pin='',mgr=false;
+let wk=thisWeek(),sel=tIdx(),tab='mine',tabSet=false,slotNow=null,fSel=new Set(),fSub='',fWhy='';
+let tok={};const demoMine=new Set(),demoBin={};
+let bm=false;const pick=new Map();
+/* 앱 알림 */
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const canPush=MODE==='url'&&window.isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let pushOn=false,installEvt=null;
+const devId=()=>{let v='';try{v=localStorage.getItem('bk-dev')||''}catch(e){}if(!/^[a-f0-9]{32}$/.test(v)){v=rnd(16);try{localStorage.setItem('bk-dev',v)}catch(e){}}return v};
+const b64uBytes=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))}; /* 보결 불가 고르기: 'YYYY-MM-DD_교시' → 'add'(막기) | 'del'(풀기) */
+try{tok=JSON.parse(localStorage.getItem('bk-tok')||'{}')||{}}catch(e){}
+try{pin=localStorage.getItem('bk-pin')||''}catch(e){}
+const saveTok=()=>{try{const k=Object.keys(tok);for(const x of k.slice(0,Math.max(0,k.length-400)))delete tok[x];localStorage.setItem('bk-tok',JSON.stringify(tok))}catch(e){}};
+let seen={};try{seen=JSON.parse(localStorage.getItem('bk-seen')||'{}')||{}}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem('bk-seen',JSON.stringify(seen))}catch(e){}};
+const snap=r=>({st:r.st,date:r.date,p:r.p,g:r.g,c:r.c});
+const setPin=v=>{pin=v;try{v?localStorage.setItem('bk-pin',v):localStorage.removeItem('bk-pin')}catch(e){}};
+
+const tms=()=>{const t=K.S.times;return Array.isArray(t)&&t.length===6?t:DEF_T};
+const cls=r=>`${r.g}-${r.c}`;
+const stOf=r=>ST[r.st]?r.st:'wait';
+const isMine=r=>K===DEMO?demoMine.has(r.id):!!tok[r.id];
+const inSlot=(d,p)=>Object.values(K.R).filter(r=>r.date===d&&r.p===p);
+const blk=(d,p)=>K.B[`${d}_${p}`];
+const hol=d=>K.H[d];
+const byDP=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.p-b.p)||((a.at||0)-(b.at||0));
+const errMsg=e=>{const m=e&&e.message||'';return /[가-힣]/.test(m)?m:'서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요'};
+
+function role(){mgr=K===DEMO||!!pin;if(!tabSet)tab=mgr?'wait':'mine'}
+
+/* ---------- 서버 통신 ---------- */
+function rpc(action,data){
+  if(MODE==='gas')return new Promise((res,rej)=>google.script.run.withSuccessHandler(s=>{try{res(typeof s==='string'?JSON.parse(s):s)}catch(e){rej(e)}}).withFailureHandler(rej).api(action,JSON.stringify(data||{})));
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},data,{action}))}).then(r=>r.json());
+}
+function apply(s){
+  if(!s)return;const R={},B={};
+  for(const r of s.requests||[])if(r.st!=='no'&&r.st!=='cx')R[r.id]=r;
+  for(const b of s.blocks||[])B[`${b.date}_${b.p}`]=b;
+  const H={};for(const h of s.holidays||[])H[h.date]=h.name;
+  LIVE.R=R;LIVE.B=B;LIVE.H=H;LIVE.S=s.settings||{};LIVE.vapid=s.vapid||'';last=new Date();live='ok';render();
+}
+let loading=false;
+async function load(){
+  if(MODE==='demo'||loading)return;loading=true;
+  try{const r=await rpc('list');if(r&&r.ok)apply(r.state);else{live='err';rLive()}}
+  catch(e){live='err';rLive()}finally{loading=false}
+}
+async function send(action,data){
+  if(K===DEMO)return demoDo(action,data);
+  const r=await rpc(action,Object.assign({},data,pin?{pin}:{}));
+  if(!r||!r.ok){const m=(r&&r.error)||'서버에서 답이 없어요';if(/비밀번호/.test(m)&&pin){setPin('');tabSet=false;render()}throw new Error(m)}
+  apply(r.state);return r;
+}
+function demoDo(a,d){
+  const R=DEMO.R;
+  if(a==='create')for(const it of d.items){const{token,mail,dev,...x}=it;R[it.id]={...x,st:'wait',note:'',at:Date.now()};demoMine.add(it.id)}
+  else if((a==='cancel'||a==='remove'||(a==='decide'&&d.s==='no'))&&R[d.id]){demoBin[d.id]=R[d.id];delete R[d.id]}
+  else if(a==='decide'&&R[d.id])R[d.id]={...R[d.id],st:d.s,note:''};
+  else if(a==='restore'&&demoBin[d.id]){R[d.id]=demoBin[d.id];delete demoBin[d.id]}
+  else if(a==='block')DEMO.B[`${d.date}_${d.p}`]={date:d.date,p:d.p,note:d.note||''};
+  else if(a==='unblock')delete DEMO.B[`${d.date}_${d.p}`];
+  else if(a==='settings')DEMO.S={...DEMO.S,school:d.school,name:d.name,times:d.times};
+  else if(a==='blockMany'){
+    const added=[],removed=[];let skipped=0;
+    for(const x of d.del||[]){const k=`${x.date}_${x.p}`;if(DEMO.B[k]){removed.push({...DEMO.B[k]});delete DEMO.B[k]}}
+    for(const x of d.add||[]){const k=`${x.date}_${x.p}`;if(x.date<today())continue;
+      if(Object.values(R).some(r=>r.date===x.date&&r.p===x.p&&r.st==='ok')){skipped++;continue}
+      if(DEMO.B[k]){if(x.note)DEMO.B[k]={...DEMO.B[k],note:x.note};continue}
+      DEMO.B[k]={date:x.date,p:x.p,note:x.note||''};added.push({date:x.date,p:x.p})}
+    render();return{ok:true,info:{added,removed,skipped}};
+  }
+  render();return{ok:true};
+}
+
+/* ---------- 화면 ---------- */
+let tt,undoFn=null;
+/* undo가 있으면 알림에 '되돌리기' 버튼이 붙어요 */
+function toast(m,bad,undo){
+  const t=$('#toast');$('#toastT').textContent=m;$('#toastI').innerHTML=bad?IC_BAD:IC_OK;t.className='show'+(bad?' bad':'');
+  undoFn=undo||null;$('#toastU').hidden=!undo;
+  try{if(t.showPopover){if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}}catch(e){}
+  clearTimeout(tt);tt=setTimeout(hideToast,undo?6000:3000);
+}
+function hideToast(){
+  const t=$('#toast');t.className='';undoFn=null;
+  setTimeout(()=>{if(!t.classList.contains('show'))try{t.hidePopover&&t.hidePopover()}catch(e){}},260);
+}
+
+function rLive(){
+  const hm=last?`${pad(last.getHours())}:${pad(last.getMinutes())}`:'';
+  const m={load:['','불러오는 중…'],ok:['ok',`${hm} 기준 · 자동 새로고침`],slow:['bad','연결이 늦어요 · 눌러서 다시 시도'],err:['bad','연결이 안 돼요 · 눌러서 다시 시도'],demo:['bad',MODE==='demo'?'미리보기 · 저장되지 않음':'예시 데이터 · 저장되지 않음']};
+  const[c,t]=K===DEMO?m.demo:m[live];const el=$('#live');el.className='live '+c;el.lastElementChild.textContent=t;
+}
+
+function rHead(){
+  const S=K.S,t=today(),days=[0,1,2,3,4].map(i=>ymd(addD(wk,i)));
+  $('#hSch').textContent=S.school||'우리 학교';
+  $('#hSub').textContent=`수업을 비우게 되는 시간을 골라 ${S.name?S.name+' 선생님':'보결전담 선생님'}께 신청하세요. 확정되면 시간표에 파란색으로 표시돼요.`;
+  $('#hRole').hidden=!mgr;$('#setB').hidden=!mgr;
+  $('#inB').hidden=mgr||MODE==='demo';
+  const bl=$('#bellB');bl.hidden=MODE!=='url';bl.classList.toggle('on',pushOn);bl.setAttribute('aria-pressed',pushOn);
+  let askNo=false;try{askNo=localStorage.getItem('bk-pushask')==='no'}catch(e){}
+  $('#pushAsk').hidden=!(MODE==='url'&&K===LIVE&&!pushOn&&!askNo&&Object.keys(tok).length);
+$('#outB').hidden=!(K===LIVE&&pin);
+  $('#demo').hidden=K!==DEMO;$('#demoB').hidden=MODE==='demo';$('#demoGo').hidden=!(MODE!=='demo'&&K===LIVE);
+  $('#demoT').textContent=MODE==='demo'&&ON_GITHUB?'아직 구글 시트와 연결되지 않아 예시 화면으로 열렸어요. config.js에 Apps Script 웹 앱 주소를 넣으면 선생님들과 함께 쓸 수 있어요.':MODE==='demo'?'미리보기 화면이에요. 보이는 신청은 예시이고 저장되지 않아요. 구글 시트에 연결해 배포하면 선생님들과 함께 쓸 수 있어요.':'예시 화면이에요. 여기서 바꾼 내용은 저장되지 않고 다른 선생님께 보이지 않아요.';
+  let ok=0,w=0,f=0;
+  for(const d of days)for(const p of P){const rs=inSlot(d,p),o=rs.some(r=>stOf(r)==='ok');ok+=o;w+=rs.filter(r=>stOf(r)==='wait').length;if(!o&&!blk(d,p)&&!hol(d)&&d>=t)f++}
+  $('#sOk').textContent=ok;$('#sW').textContent=w;$('#sF').textContent=f;
+}
+
+function cell(d,p,i,t){
+  if(hol(d))return holCell(d,p,i,t);
+  const past=d<t,b=blk(d,p),rs=inSlot(d,p),ok=rs.find(r=>stOf(r)==='ok'),w=rs.filter(r=>stOf(r)==='wait');
+  let c='c',x='';
+  if(ok){c+=' ok';x=`<span class="tag">확정</span><span class="t">${esc(cls(ok))} ${esc(ok.subj)}</span><span class="m">${esc(ok.who)} · ${esc(ok.why)}${w.length?` · 대기 ${w.length}`:''}</span>`}
+  else if(b){c+=' blk';x=`<span class="tag">불가</span><span class="m">${esc(b.note||'보결 불가 시간')}</span>`}
+  else if(w.length){c+=' wait';x=`<span class="tag">대기 ${w.length}${w.length>1?' · 겹침':''}</span><span class="t">${esc(cls(w[0]))} ${esc(w[0].subj)}</span><span class="m">${esc(w[0].who)}${w.length>1?` 외 ${w.length-1}명`:''}</span>`}
+  else if(!past)x='<span class="add">+ 신청</span>';
+  if(past)c+=' past';
+  return `<button type="button" class="${c}" data-d="${i}" data-act="slot" data-date="${d}" data-p="${p}"${past&&!x?' disabled':''} aria-label="${md(d)} ${p}교시">${x}</button>`;
+}
+
+function holCell(d,p,i,t){
+  return `<button type="button" class="c hol${d<t?' past':''}" data-d="${i}" disabled aria-label="${md(d)} ${esc(hol(d))}">${p===1?`<span class="tag">공휴일</span><span class="t">${esc(hol(d))}</span>`:'<span class="m">공휴일</span>'}</button>`;
+}
+function cellBM(d,p,i,t){
+  if(hol(d))return holCell(d,p,i,t);
+  const k=`${d}_${p}`,past=d<t,b=blk(d,p),rs=inSlot(d,p),ok=rs.find(r=>stOf(r)==='ok'),w=rs.filter(r=>stOf(r)==='wait').length,m=pick.get(k);
+  let c='c',x='';
+  if(ok){c+=' ok';x=`<span class="tag">확정</span><span class="t">${esc(cls(ok))} ${esc(ok.subj)}</span><span class="m">막을 수 없어요</span>`}
+  else if(m==='add'){c+=' blk pk';x=`<span class="tag">불가로 고름</span>${w?`<span class="m">대기 ${w}건 있음</span>`:''}`}
+  else if(m==='del'){c+=' un';x=`<span class="tag">풀기</span><span class="m">${esc((b&&b.note)||'보결 불가 시간')}</span>`}
+  else if(b){c+=' blk';x=`<span class="tag">불가</span><span class="m">${esc(b.note||'보결 불가 시간')}</span>`}
+  else if(!past)x=`${w?`<span class="m">대기 ${w}건</span>`:''}<span class="add">고르기</span>`;
+  if(past)c+=' past';
+  return `<button type="button" class="${c}" data-d="${i}" data-act="pick" data-date="${d}" data-p="${p}"${past||ok?' disabled':''} aria-pressed="${!!m}" aria-label="${md(d)} ${p}교시">${x}</button>`;
+}
+const canPick=(d,p)=>d>=today()&&!hol(d)&&!inSlot(d,p).some(r=>stOf(r)==='ok');
+function togglePick(d,p){if(!canPick(d,p))return;const k=`${d}_${p}`;if(pick.has(k))pick.delete(k);else pick.set(k,blk(d,p)?'del':'add')}
+/* 한 줄(요일 또는 교시) 고르기: 빈 칸이 있으면 모두 '막기'로, 이미 모두 골랐으면 해제. 모두 막힌 줄이면 '풀기'로 */
+function pickLine(cells){
+  cells=cells.filter(([d,p])=>canPick(d,p));
+  const free=cells.filter(([d,p])=>!blk(d,p)),tgt=free.length?free:cells,mode=free.length?'add':'del',keys=tgt.map(([d,p])=>`${d}_${p}`);
+  if(keys.length&&keys.every(k=>pick.get(k)===mode))keys.forEach(k=>pick.delete(k));else keys.forEach(k=>pick.set(k,mode));
+}
+function rBar(){
+  document.body.classList.toggle('bm-on',bm);$('#bbar').hidden=!bm;if(!bm)return;
+  let a=0,dl=0;for(const m of pick.values())m==='add'?a++:dl++;
+  const rep=Math.max(1,+$('#bbRep').value||1);
+  $('#bbN').textContent=[a?`불가 ${a}칸${rep>1?` × ${rep}주`:''}`:'',dl?`풀기 ${dl}칸`:''].filter(Boolean).join(' · ')||'고른 칸이 없어요';
+  $('#bbGo').disabled=!a&&!dl;
+}
+function exitBM(){bm=false;pick.clear();$('#bbNote').value='';$('#bbRep').value='1';render()}
+async function saveBM(el){
+  const note=$('#bbNote').value.trim(),rep=Math.max(1,+$('#bbRep').value||1),add=[],del=[],seen=new Set();
+  for(const[k,m]of pick){
+    const i=k.lastIndexOf('_'),d=k.slice(0,i),p=+k.slice(i+1);
+    if(m==='del'){del.push({date:d,p});continue}
+    for(let w=0;w<rep;w++){const dd=ymd(addD(pd(d),7*w)),kk=`${dd}_${p}`;if(!seen.has(kk)){seen.add(kk);add.push({date:dd,p,note})}}
+  }
+  if(!add.length&&!del.length)return;
+  el.disabled=true;
+  try{
+    const r=await send('blockMany',{add,del}),inf=(r&&r.info)||{},na=(inf.added||[]).length,nr=(inf.removed||[]).length,sk=inf.skipped||0;
+    exitBM();
+    const msg=[na?`${na}칸을 보결 불가로 정했어요`:'',nr?`${nr}칸을 풀었어요`:'',sk?`확정된 ${sk}칸은 건너뛰었어요`:''].filter(Boolean).join(' · ')||'바뀐 칸이 없어요';
+    toast(msg,false,(na||nr)?()=>send('blockMany',{add:inf.removed||[],del:inf.added||[]}):null);
+  }catch(e){toast(errMsg(e),true)}finally{el.disabled=false}
+}
+
+function rGrid(){
+  const t=today(),days=[0,1,2,3,4].map(i=>ymd(addD(wk,i))),T=tms(),f=addD(wk,4);
+  $('#rng').textContent=`${wk.getMonth()+1}월 ${wk.getDate()}일 – ${f.getMonth()!==wk.getMonth()?(f.getMonth()+1)+'월 ':''}${f.getDate()}일`;
+  $('#nowB').disabled=ymd(wk)===ymd(thisWeek());
+  const hAct=bm?'pickday':'notice',hTip=bm?'이 날 전부 고르기':'안내문 만들기';
+  let h='<div class="hd"></div>'+days.map((d,i)=>`<button type="button" class="hd${d===t?' td':''}${hol(d)?' hol':''}" data-d="${i}" data-act="${hAct}" data-date="${d}" title="이 날 ${hTip}" aria-label="${md(d)} ${hTip}">${DN[i+1]}<b>${pd(d).getDate()}</b>${hol(d)?`<small>${esc(hol(d))}</small>`:''}</button>`).join('');
+  for(const p of P){
+    if(p===5)h+='<div class="lunch">점심시간</div>';
+    h+=(bm?`<button type="button" class="pl" data-act="pickrow" data-p="${p}" title="이 주 ${p}교시 전부 고르기">`:'<div class="pl">')+`${p}교시<small>${esc(T[p-1])}</small>`+(bm?'</button>':'</div>')+days.map((d,i)=>(bm?cellBM:cell)(d,p,i,t)).join('');
+  }
+  $('#wkc').classList.toggle('bmode',bm);
+  $('#wHint').textContent=bm?'보결 불가로 막을 칸을 고르세요. 다른 주로 넘어가도 고른 칸은 그대로예요.':'칸을 누르면 신청하거나 자세히 볼 수 있어요. 날짜를 누르면 그날 안내문을 만들어요.';
+  $('#bmB').hidden=!mgr||bm;$('#pdB').hidden=!bm;
+  const g=$('#wk');g.innerHTML=h;g.dataset.sel=sel;
+  $('#dt').innerHTML=days.map((d,i)=>`<button type="button" class="${i===sel?'on':''}${d===t?' td':''}${hol(d)?' hol':''}" data-act="sel" data-i="${i}" aria-pressed="${i===sel}" aria-label="${md(d)}${d===t?' 오늘':''}">${DN[i+1]}<b>${pd(d).getDate()}</b></button>`).join('');
+}
+
+function card(r,t){
+  const s=stOf(r),o=inSlot(r.date,r.p).filter(x=>x.id!==r.id&&stOf(x)!=='cx'),oo=o.find(x=>stOf(x)==='ok'),b=blk(r.date,r.p),id=esc(r.id),fut=r.date>=t;
+  let warn='',a='';
+  if(s==='wait'){const ow=o.filter(x=>stOf(x)==='wait').length;warn=oo?`이 시간은 ${cls(oo)}반 보결이 이미 확정됐어요`:b?'보결 불가로 막아 둔 시간이에요':ow?`같은 시간에 다른 신청 ${ow}건이 있어요`:''}
+  if(mgr){
+    if(s==='wait')a+=`<button type="button" class="btn pri" data-act="ok" data-id="${id}"${oo||b?' disabled':''}>확정</button><button type="button" class="btn dg" data-act="no" data-id="${id}">반려</button>`;
+    else if(s==='ok'&&fut)a+=`<button type="button" class="btn" data-act="undo" data-id="${id}">확정 취소</button>`;
+    if(!fut)a+=`<button type="button" class="btn dg" data-act="rm" data-id="${id}">삭제</button>`;
+  }
+  if(isMine(r)&&fut&&(s==='wait'||s==='ok'))a+=`<button type="button" class="btn dg" data-act="cx" data-id="${id}">신청 취소</button>`;
+  return `<article class="row ${s}"><div class="pb">${esc(r.p)}<small>교시</small></div><div class="rb"><div class="rt"><b>${esc(r.g)}학년 ${esc(r.c)}반 · ${esc(r.subj)}</b><span class="st ${s}">${ST[s]}</span></div><div class="rs">${esc(r.who)} 선생님 · ${esc(r.why)}</div>${r.memo?`<div class="memo">${esc(r.memo)}</div>`:''}${r.note?`<div class="note">보결전담 메모 · ${esc(r.note)}</div>`:''}${warn?`<div class="warn">${esc(warn)}</div>`:''}${a?`<div class="ca">${a}</div>`:''}</div></article>`;
+}
+
+function rList(){
+  const t=today(),all=Object.values(K.R);
+  const F={wait:r=>stOf(r)==='wait'&&r.date>=t,ok:r=>stOf(r)==='ok'&&r.date>=t,mine:isMine,all:()=>true};
+  const N={wait:'확정 대기',ok:'확정',mine:'내 신청',all:'전체'};
+  $('#tabs').innerHTML=Object.keys(N).map(k=>{const n=k==='all'?'':all.filter(F[k]).length;return `<button type="button" role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-act="tab" data-t="${k}">${N[k]}${n!==''?`<em class="${k==='wait'&&n?'pk':''}">${n}</em>`:''}</button>`}).join('');
+  const L0=all.filter(F[tab]).sort(byDP),L=[...L0.filter(r=>r.date>=t),...L0.filter(r=>r.date<t).reverse()].slice(0,200);
+  if(!L.length){$('#list').innerHTML=`<div class="empty">${EMPTY[tab]}</div>`;return}
+  let h='',cur=null;
+  for(const r of L){if(r.date!==cur){if(cur!==null)h+='</div>';cur=r.date;h+=`<h3 class="gh${r.date===t?' td':''}">${esc(md(r.date))}${r.date===t?' · 오늘':''}</h3><div class="gl">`}h+=card(r,t)}
+  $('#list').innerHTML=h+'</div>';
+}
+
+function rSlot(){
+  if(!slotNow)return;
+  const{d,p}=slotNow,t=today(),b=blk(d,p),rs=inSlot(d,p).sort(byDP),ok=rs.find(r=>stOf(r)==='ok'),fut=d>=t;
+  $('#sT').textContent=`${md(d)} ${p}교시`;
+  $('#sM').textContent=`${tms()[p-1]} 시작 · ${ok?'보결 확정':b?'보결 불가 시간':rs.some(r=>stOf(r)==='wait')?'확정 대기 중':'비어 있음'}`;
+  let h=b?`<div class="bn"><b>보결 불가 시간</b>${b.note?` · ${esc(b.note)}`:''}</div>`:'';
+  h+=rs.length?`<div class="gl">${rs.map(r=>card(r,t)).join('')}</div>`:`<div class="empty">${fut?'아직 이 시간에 들어온 신청이 없어요.':'신청 기록이 없어요.'}</div>`;
+  $('#sB').innerHTML=h;
+  let f='';
+  if(fut&&!ok&&!b)f+='<button type="button" class="btn pri" data-act="apply">이 시간 신청하기</button>';
+  if(mgr&&fut)f+=b?'<button type="button" class="btn" data-act="unblk">막기 풀기</button>':ok?'':'<button type="button" class="btn" data-act="blk">보결 불가로 막기</button>';
+  $('#sFt').innerHTML=f;
+}
+
+function paintP(){
+  const d=$('#fD').value,t=today(),w=d?pd(d).getDay():1,T=tms(),hn=d&&hol(d),bad=!d||d<t||w===0||w===6||!!hn;
+  $('#fPm').textContent=!d?'날짜를 먼저 골라 주세요':(w===0||w===6)?'주말은 신청할 수 없어요':hn?`${hn}(이)라 신청할 수 없어요`:d<t?'지난 날짜예요':'';
+  $$('#fP [data-fp]').forEach(b=>{
+    const p=+b.dataset.fp;let st=T[p-1],dis=bad,busy=false;
+    if(!bad){const rs=inSlot(d,p),ok=rs.find(r=>stOf(r)==='ok'),wn=rs.filter(r=>stOf(r)==='wait').length;
+      if(ok){st=`${cls(ok)} 확정`;dis=true}else if(blk(d,p)){st='보결 불가';dis=true}else if(wn){st=`대기 ${wn}건`;busy=true}else st=T[p-1]}
+    if(dis)fSel.delete(p);
+    b.disabled=dis;b.classList.toggle('busy',busy);b.setAttribute('aria-pressed',fSel.has(p));b.lastElementChild.textContent=st;
+  });
+}
+function paintChips(){$$('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fs===fSub));$$('[data-fy]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fy===fWhy))}
+
+/* 이 기기에서 보낸 신청이 확정·반려되면 위쪽 카드로 알려요. '확인'을 누를 때까지 남아 있어요. */
+function rNews(){
+  const el=$('#news');
+  if(K!==LIVE||!last){el.hidden=true;return}
+  const t=today(),items=[];let ch=false;
+  for(const id of Object.keys(tok)){const r=LIVE.R[id];if(r&&!seen[id]){seen[id]=snap(r);ch=true}}
+  if(ch)saveSeen();
+  for(const[id,v]of Object.entries(seen)){
+    const r=LIVE.R[id],w=`${md(v.date)} ${v.p}교시 (${v.g}-${v.c})`;
+    if(r){if(r.st==='ok'&&v.st!=='ok')items.push(['ok',`${w} 보결이 확정됐어요`]);else if(r.st==='wait'&&v.st==='ok')items.push(['back',`${w} 확정이 취소돼 다시 대기 중이에요`])}
+    else if(v.date>=t)items.push(['gone',`${w} 신청은 반려됐어요`]);
+  }
+  el.hidden=!items.length;
+  $('#newsL').innerHTML=items.map(([k,m])=>`<li class="${k}">${esc(m)}</li>`).join('');
+}
+function ackNews(){const t=today();for(const id of Object.keys(seen)){const r=LIVE.R[id];if(r&&r.date>=t)seen[id]=snap(r);else delete seen[id]}saveSeen();rNews()}
+
+/* ---------- 앱 알림 ---------- */
+function rPush(){
+  if(!$('#pDlg').open)return;
+  const icon=on=>`<i class="${on?'':'off'}">${on?'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>':'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>'}</i>`;
+  let h='',f='';
+  if(pushOn){
+    h=`<div class="pv">${icon(1)}<h4>알림이 켜져 있어요</h4><p>${mgr?'새 보결 신청이 들어오거나 ':''}내 신청이 확정·반려되면 이 기기로 알려 드려요.</p></div>`;
+    f='<button type="button" class="btn dg" data-act="pushoff">이 기기 알림 끄기</button>';
+  }else if(isIOS&&!standalone){
+    h=`<div class="pv">${icon(0)}<h4>아이폰은 홈 화면에 추가해야 알림이 와요</h4><p>iOS 16.4 이상에서, 사파리로 이 페이지를 열어 주세요.</p></div><ol class="st2"><li>사파리 아래쪽의 공유 버튼(네모에 위 화살표)을 눌러요</li><li>‘홈 화면에 추가’를 눌러요</li><li>홈 화면에 생긴 ‘보결 신청’ 아이콘으로 열어요</li><li>위쪽 종 버튼을 눌러 알림을 켜요</li></ol>`;
+  }else if(!canPush){
+    h=`<div class="pv">${icon(0)}<h4>이 브라우저에서는 알림을 받을 수 없어요</h4><p>크롬이나 엣지로 열어 주세요. 아이폰은 사파리에서 홈 화면에 추가한 앱으로 열어야 해요.</p></div>`;
+  }else if(Notification.permission==='denied'){
+    h=`<div class="pv">${icon(0)}<h4>알림이 막혀 있어요</h4><p>주소창 왼쪽의 자물쇠(또는 휴대폰 설정 → 앱 → 크롬 → 알림)에서 이 사이트 알림을 ‘허용’으로 바꾼 뒤 다시 눌러 주세요.</p></div>`;
+    f='<button type="button" class="btn pri" data-act="pushon">다시 시도</button>';
+  }else{
+    h=`<div class="pv">${icon(1)}<h4>이 기기로 알림 받기</h4><p>내 신청이 확정되거나 반려되면 바로 알려 드려요. 보결전담 선생님은 로그인해 두면 새 신청이 들어올 때도 알림을 받아요.</p></div>`;
+    f='<button type="button" class="btn pri" data-act="pushon">알림 켜기</button>';
+  }
+  if(installEvt&&!standalone)f+='<button type="button" class="btn tn" data-act="install">앱으로 설치하기</button>';
+  $('#pB').innerHTML=h;$('#pF').innerHTML=f;
+}
+async function syncPush(sub){
+  if(!canPush)return;
+  sub=sub||await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+  if(!sub)return;
+  const r=await rpc('subscribe',Object.assign({dev:devId(),sub:sub.toJSON(),app:location.origin+location.pathname,mine:Object.entries(tok).map(([id,token])=>({id,token}))},pin?{pin}:{}));
+  if(!r||!r.ok)throw new Error((r&&r.error)||'알림을 켜지 못했어요');
+  try{localStorage.setItem('bk-sync',today())}catch(e){}
+}
+/* 알림 허락은 버튼을 누른 바로 그때 물어야 해서, 맨 처음에 물어요 */
+async function enablePush(){
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted')throw new Error('알림이 허용되지 않았어요. 브라우저 설정에서 허용해 주세요');
+  if(!LIVE.vapid)throw new Error('서버의 알림 준비가 아직 안 됐어요. Apps Script에서 setup을 다시 실행해 주세요');
+  const reg=await navigator.serviceWorker.ready,key=b64uBytes(LIVE.vapid);
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&sub.options&&sub.options.applicationServerKey){const a=new Uint8Array(sub.options.applicationServerKey);if(a.length!==key.length||a.some((x,i)=>x!==key[i])){await sub.unsubscribe();sub=null}}
+  if(!sub){try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})}catch(e){throw new Error('이 브라우저에서 알림 등록에 실패했어요. 시크릿 창이 아닌 일반 창에서, 인터넷 연결을 확인하고 다시 해 주세요')}}
+  await syncPush(sub);
+  pushOn=true;try{localStorage.setItem('bk-push','1')}catch(e){}
+  render();rPush();
+}
+async function disablePush(){
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  if(sub){try{await rpc('unsubscribe',{endpoint:sub.endpoint})}catch(e){}await sub.unsubscribe()}
+  pushOn=false;try{localStorage.removeItem('bk-push')}catch(e){}
+  render();rPush();
+}
+
+function render(){role();if(bm&&!mgr){bm=false;pick.clear()}rHead();rLive();rGrid();rList();rSlot();rBar();rNews();if($('#fDlg').open)paintP();if($('#nDlg').open)rNotice()}
+
+/* ---------- 대화 상자 ---------- */
+function openSlot(d,p){slotNow={d,p};rSlot();$('#sDlg').showModal()}
+function openForm(pre={}){
+  let m={};try{m=JSON.parse(localStorage.getItem('bk-me')||'{}')}catch(e){}
+  if(!$('#fWho').value&&m.who)$('#fWho').value=m.who;
+  if(m.g)$('#fG').value=m.g;if(m.c)$('#fC').value=m.c;if(!$('#fMail').value&&m.mail)$('#fMail').value=m.mail;
+  const t=today(),dd=$('#fD');dd.min=t;dd.value=pre.date||(dd.value&&dd.value>=t?dd.value:nextSchoolDay());
+  fSel=new Set(pre.p?[pre.p]:[]);fSub='';fWhy='';$('#fM').value='';$('#fE').textContent='';
+  paintChips();paintP();$('#fDlg').showModal();
+  if(!$('#fWho').value)$('#fWho').focus();
+}
+function notice(d){
+  const L=Object.values(K.R).filter(r=>r.date===d&&stOf(r)==='ok').sort(byDP),S=K.S,head=`[${md(d)} 보결 안내]`;
+  if(!L.length)return hol(d)?`${head}\n${hol(d)}(으)로 수업이 없는 날입니다.`:`${head}\n확정된 보결 수업이 없습니다.`;
+  return `${head}\n`+L.map(r=>`· ${r.p}교시 ${r.g}학년 ${r.c}반 ${r.subj} — ${r.who} 선생님(${r.why})`).join('\n')+`\n\n보결: ${S.name?S.name+' 선생님':'보결전담 선생님'}`;
+}
+function rNotice(){const d=$('#nD').value;$('#nT').value=d?notice(d):''}
+function openNotice(d){const w=new Date().getDay();$('#nD').value=d||(w===0||w===6?nextSchoolDay():today());rNotice();$('#nDlg').showModal()}
+function openSet(){
+  const S=K.S,T=tms();
+  $('#cS').value=S.school||'';$('#cN').value=S.name||'';$('#cE').textContent='';
+  $$('[data-ct]').forEach((x,i)=>x.value=T[i]||'');
+  $('#cDlg').showModal();
+}
+/* kind: false = 확인만, true = 메모 입력, 'pin' = 비밀번호 입력 */
+function ask(title,msg,kind,okL,danger,ph){
+  return new Promise(res=>{
+    const d=$('#aDlg'),i=$('#aI'),pw=$('#aP'),ok=$('#aOk');let v=null;
+    $('#aT').textContent=title;$('#aM').textContent=msg||'';$('#aM').hidden=!msg;
+    i.hidden=kind!==true;pw.hidden=kind!=='pin';i.value='';pw.value='';i.placeholder=ph||'메모 (선택)';
+    ok.textContent=okL||'확인';ok.classList.toggle('dg',!!danger);
+    ok.onclick=()=>{v=kind==='pin'?pw.value.trim():kind?i.value.trim():true;d.close()};
+    $('#aNo').onclick=()=>d.close();
+    d.addEventListener('close',()=>res(v),{once:true});
+    d.showModal();if(kind===true)i.focus();if(kind==='pin')pw.focus();
+  });
+}
+
+/* 처리가 끝나면 그 버튼이 있던 창을 닫고 알림을 띄워요 */
+async function run(el,fn,ok,undo){
+  const dlg=el.closest('dialog');el.disabled=true;
+  try{await fn();if(dlg&&dlg.open)dlg.close();if(ok)toast(ok,false,undo)}
+  catch(e){toast(errMsg(e),true)}
+  finally{el.disabled=false}
+}
+
+async function act(el){
+  const a=el.dataset.act,id=el.dataset.id,r=id?K.R[id]:null;
+  if(a==='close')return el.closest('dialog').close();
+  if(a==='reload'){if(K===LIVE){if(live!=='ok'){live='load';rLive()}await load();if(live==='ok')toast('새로 불러왔어요')}return}
+  if(a==='prev'||a==='next'){wk=addD(wk,a==='prev'?-7:7);sel=0;return render()}
+  if(a==='now'){wk=thisWeek();sel=tIdx();return render()}
+  if(a==='sel'){sel=+el.dataset.i;return rGrid()}
+  if(a==='slot'){
+    const d=el.dataset.date,p=+el.dataset.p;
+    /* 선생님 화면에서 아무도 신청하지 않은 빈 칸은 바로 신청서를 열어요 */
+    if(!mgr&&d>=today()&&!blk(d,p)&&!inSlot(d,p).some(r=>stOf(r)==='wait'||stOf(r)==='ok'))return openForm({date:d,p});
+    return openSlot(d,p);
+  }
+  if(a==='notice')return openNotice(el.dataset.date);
+  if(a==='new')return openForm();
+  if(a==='set')return openSet();
+  if(a==='tab'){tab=el.dataset.t;tabSet=true;return rList()}
+  if(a==='bm'){bm=true;pick.clear();render();return $('#wkc').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(a==='ack')return ackNews();
+  if(a==='bell'){$('#pDlg').showModal();return rPush()}
+  if(a==='pushask'){if(canPush&&!(isIOS&&!standalone))return run(el,enablePush,'알림을 켰어요. 결과가 나오면 이 기기로 알려 드려요');$('#pDlg').showModal();return rPush()}
+  if(a==='pushon')return run(el,enablePush,'알림을 켰어요. 결과가 나오면 이 기기로 알려 드려요');
+  if(a==='pushoff')return run(el,disablePush,'이 기기 알림을 껐어요');
+  if(a==='pushno'){try{localStorage.setItem('bk-pushask','no')}catch(e){}return rHead()}
+  if(a==='install'&&installEvt){const ev=installEvt;installEvt=null;ev.prompt();try{await ev.userChoice}catch(e){}return rPush()}
+  if(a==='bmcancel')return exitBM();
+  if(a==='bmsave')return saveBM(el);
+  if(a==='pick'){togglePick(el.dataset.date,+el.dataset.p);rGrid();return rBar()}
+  if(a==='pickday'){const d=el.dataset.date||ymd(addD(wk,sel));pickLine(P.map(p=>[d,p]));rGrid();return rBar()}
+  if(a==='pickrow'){const p=+el.dataset.p,ds=matchMedia('(max-width:640px)').matches?[sel]:[0,1,2,3,4];pickLine(ds.map(i=>[ymd(addD(wk,i)),p]));rGrid();return rBar()}
+  if(a==='demo'){fillDemo();K=DEMO;tabSet=false;return render()}
+  if(a==='live'){K=LIVE;tabSet=false;return render()}
+  if(a==='login'){
+    const v=await ask('보결전담 로그인','구글 시트의 ‘설정’ 탭에 적힌 비밀번호를 입력하세요.','pin','로그인');
+    if(!v)return;
+    return run(el,async()=>{const r=await rpc('login',{pin:v});if(!r||!r.ok)throw new Error((r&&r.error)||'');setPin(v);tabSet=false;apply(r.state);if(pushOn)syncPush().catch(()=>{})},'보결전담 화면으로 바꿨어요');
+  }
+  if(a==='logout'){setPin('');tabSet=false;render();if(pushOn)syncPush().catch(()=>{});return toast('로그아웃했어요')}
+  if(a==='apply'){const{d,p}=slotNow;$('#sDlg').close();return openForm({date:d,p})}
+  if(a==='blk'||a==='unblk'){
+    const{d,p}=slotNow;
+    if(a==='unblk'){const note=(blk(d,p)||{}).note||'';return run(el,()=>send('unblock',{date:d,p}),'막기를 풀었어요',()=>send('block',{date:d,p,note}))}
+    const n=await ask('이 시간을 막을까요?','막아 두면 이 시간에는 신청할 수 없어요. 사유를 적으면 시간표에 보여요.',true,'막기',false,'예: 교내 협의회 (선택)');
+    if(n===null)return;return run(el,()=>send('block',{date:d,p,note:n}),'보결 불가로 막았어요',()=>send('unblock',{date:d,p}));
+  }
+  if(!r)return;
+  const back=()=>send('decide',{id,s:'wait'});
+  if(a==='ok')return run(el,()=>send('decide',{id,s:'ok'}),`${cls(r)}반 ${r.p}교시를 확정했어요`,back);
+  if(a==='no')return run(el,()=>send('decide',{id,s:'no'}),`${cls(r)}반 ${r.p}교시를 반려해서 지웠어요`,()=>send('restore',{id}));
+  if(a==='undo')return run(el,back,'확정을 취소했어요',()=>send('decide',{id,s:'ok'}));
+  if(a==='cx'){const token=tok[id]||'';return run(el,async()=>{await send('cancel',{id,token});delete seen[id];saveSeen();rNews()},'신청을 취소했어요',()=>send('restore',{id,token}))}
+  if(a==='rm')return run(el,()=>send('remove',{id}),'삭제했어요',()=>send('restore',{id}));
+}
+
+function fillDemo(){
+  if(Object.keys(DEMO.R).length)return;
+  const m=thisWeek(),d=i=>ymd(addD(m,i)),R=DEMO.R;let n=0;
+  const add=(i,p,g,c,who,subj,why,memo,st,note)=>{const id='ex'+(++n);R[id]={id,date:d(i),p,g,c,who,subj,why,memo:memo||'',st:st||'wait',note:note||'',at:Date.now()-n*6e5}};
+  add(0,2,4,1,'박서연','국어','연수','국어 활동 64쪽, 낱말 퍼즐 학습지는 교탁 위에 있어요','ok');
+  add(1,3,5,2,'김민지','과학','출장','실험관찰 52~53쪽, 모둠별 관찰 기록','ok');
+  add(1,4,5,2,'김민지','사회','출장','교과서 88쪽 읽고 생각 나누기');
+  add(2,1,2,3,'이도윤','수학','병가','수학 익힘 40~41쪽');
+  add(2,1,6,1,'최유나','실과','조퇴');
+  add(3,2,4,3,'오준호','체육','출장','강당에서 피구, 공은 체육 창고에 있어요','ok');
+  add(4,3,1,1,'한지우','통합','연가');
+  add(4,4,1,1,'한지우','통합','연가');
+  DEMO.B[`${d(3)}_5`]={date:d(3),p:5,note:'교내 협의회'};
+  DEMO.S={school:'',name:'',times:DEF_T};
+}
+
+/* ---------- 시작 ---------- */
+$('#fG').innerHTML=[1,2,3,4,5,6].map(n=>`<option value="${n}">${n}학년</option>`).join('');
+$('#fC').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}반</option>`).join('');
+$('#fP').innerHTML=P.map(p=>`<button type="button" class="chip" data-fp="${p}" aria-pressed="false">${p}교시<small></small></button>`).join('');
+$('#fS').innerHTML=SUBJ.map(s=>`<button type="button" class="chip" data-fs="${s}" aria-pressed="false">${s}</button>`).join('');
+$('#fY').innerHTML=WHY.map(s=>`<button type="button" class="chip" data-fy="${s}" aria-pressed="false">${s}</button>`).join('');
+$('#cT').innerHTML=P.map(p=>`<label class="fr"><span>${p}교시</span><input class="fi" type="time" data-ct="${p}"></label>`).join('');
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&!el.disabled)act(el)});
+addEventListener('scroll',()=>$('#nav').classList.toggle('sc',scrollY>4),{passive:true});
+$('#sDlg').addEventListener('close',()=>{slotNow=null});
+$('#aP').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#aOk').click()}});
+$('#fm').addEventListener('click',e=>{
+  const b=e.target.closest('[data-fp],[data-fs],[data-fy]');if(!b||b.disabled)return;
+  if(b.dataset.fp){const p=+b.dataset.fp;fSel.has(p)?fSel.delete(p):fSel.add(p);paintP()}
+  else if(b.dataset.fs){fSub=fSub===b.dataset.fs?'':b.dataset.fs;paintChips()}
+  else{fWhy=fWhy===b.dataset.fy?'':b.dataset.fy;paintChips()}
+  $('#fE').textContent='';
+});
+$('#fD').addEventListener('change',paintP);
+$('#nD').addEventListener('change',rNotice);
+$('#bbRep').addEventListener('change',rBar);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bm&&!document.querySelector('dialog[open]'))exitBM()});
+$('#fm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const who=$('#fWho').value.trim(),mail=$('#fMail').value.trim(),g=+$('#fG').value,c=+$('#fC').value,date=$('#fD').value,memo=$('#fM').value.trim(),E=$('#fE'),w=date?pd(date).getDay():0;
+  const err=!who?'선생님 성함을 적어 주세요':(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))?'메일 주소를 확인해 주세요':(!date||date<today()||w===0||w===6||hol(date))?'신청할 날짜를 확인해 주세요':!fSel.size?'교시를 하나 이상 골라 주세요':!fSub?'과목을 골라 주세요':!fWhy?'사유를 골라 주세요':'';
+  if(err){E.textContent=err;return}
+  try{localStorage.setItem('bk-me',JSON.stringify({who,g,c,mail}))}catch(x){}
+  let skip=0;const items=[];
+  for(const p of [...fSel].sort()){
+    if(inSlot(date,p).some(r=>r.g===g&&r.c===c&&(stOf(r)==='wait'||stOf(r)==='ok'))){skip++;continue}
+    items.push({id:rnd(6),token:rnd(12),date,p,g,c,who,subj:fSub,why:fWhy,memo,mail,dev:pushOn?devId():''});
+  }
+  if(!items.length){E.textContent='이미 같은 반으로 신청한 시간이에요';return}
+  const btn=$('#fGo');btn.disabled=true;E.textContent='';
+  if(K===LIVE){for(const it of items)tok[it.id]=it.token;saveTok()}
+  try{await send('create',{items})}
+  catch(x){if(K===LIVE){for(const it of items)delete tok[it.id];saveTok()}E.textContent=errMsg(x);btn.disabled=false;return}
+  btn.disabled=false;$('#fDlg').close();
+  const dd=pd(date);wk=addD(dd,-((dd.getDay()+6)%7));sel=(dd.getDay()+6)%7;tab='mine';tabSet=true;render();
+  toast(`${items.length}개 교시 신청을 보냈어요${skip?` · 이미 신청한 ${skip}개는 뺐어요`:''}`);
+});
+$('#nC').addEventListener('click',async()=>{
+  const t=$('#nT');
+  let ok=false;
+  try{await navigator.clipboard.writeText(t.value);ok=true}
+  catch(e){t.focus();t.select();try{ok=document.execCommand('copy')}catch(x){}}
+  if(ok){$('#nDlg').close();toast('복사했어요. 메신저에 붙여 넣으세요')}
+  else toast('글이 선택됐어요. Ctrl+C로 복사해 주세요');
+});
+$('#toastU').addEventListener('click',async()=>{const f=undoFn;hideToast();if(!f)return;try{await f();toast('되돌렸어요')}catch(e){toast(errMsg(e),true)}});
+$('#cf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const o={school:$('#cS').value.trim(),name:$('#cN').value.trim(),times:[...$$('[data-ct]')].map((x,i)=>x.value||DEF_T[i])};
+  const b=$('#cf [type=submit]');b.disabled=true;
+  try{await send('settings',o);$('#cDlg').close();toast('설정을 저장했어요')}catch(x){$('#cE').textContent=errMsg(x)}finally{b.disabled=false}
+});
+
+if(MODE==='url'&&'serviceWorker' in navigator&&window.isSecureContext){
+  navigator.serviceWorker.register('sw.js').then(reg=>reg.pushManager?reg.pushManager.getSubscription():null).then(sub=>{
+    let flag=false;try{flag=localStorage.getItem('bk-push')==='1'}catch(e){}
+    pushOn=!!(sub&&flag);render();
+    let synced='';try{synced=localStorage.getItem('bk-sync')||''}catch(e){}
+    if(pushOn&&synced!==today())syncPush(sub).catch(()=>{});
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='refresh')load()});
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rPush()});
+
+if(MODE==='demo'){fillDemo();render()}
+else{
+  render();
+  const tm=setTimeout(()=>{if(live==='load'){live='slow';rLive()}},10000);
+  load().then(()=>clearTimeout(tm));
+  if(pin)rpc('login',{pin}).then(r=>{if(!r||!r.ok){setPin('');tabSet=false;render()}}).catch(()=>{});
+  setInterval(()=>{if(document.visibilityState==='visible')load()},30000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});
+}
+}
+</script>
+</body>
+</html>
