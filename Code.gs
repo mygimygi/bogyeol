@@ -84,7 +84,7 @@ function handle_(action, d) {
   lock.waitLock(20000);
   let info = null;
   try {
-    if (action === 'create') create_(d);
+    if (action === 'create') { if (d.direct) needPin_(d.pin); info = create_(d); } // direct: 보결전담이 바로 잡는 보결이라 비밀번호가 필요해요
     else if (action === 'cancel') cancel_(d);
     else if (action === 'restore') restore_(d);
     else if (action === 'subscribe') subscribe_(d);
@@ -193,15 +193,21 @@ function day_(v, tz) {
 
 /* ---------- 쓰기 ---------- */
 
+/**
+ * 보결 신청을 시트에 적어요.
+ * d.direct가 있으면 보결전담 선생님이 전화 등으로 부탁받아 직접 잡는 보결이에요. 처음부터 '확정'으로 적고,
+ * 같은 반이 이미 '대기'로 신청해 둔 교시는 새 줄을 만들지 않고 그 신청을 확정해요.
+ */
 function create_(d) {
+  const direct = !!d.direct;
   const items = Array.isArray(d.items) ? d.items.slice(0, 6) : [];
   if (!items.length) throw new Error('신청할 교시를 골라 주세요');
   const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
   const cur = build_();
-  const ids = {};
+  const ids = {}, now = new Date(), toOk = [], rows = [];
   cur.requests.forEach(r => { ids[r.id] = 1; });
 
-  const rows = items.map(it => {
+  items.forEach(it => {
     const date = String(it.date || ''), p = Number(it.p), g = Number(it.g), c = Number(it.c);
     const who = clean_(it.who, 20), subj = clean_(it.subj, 20), why = clean_(it.why, 20), memo = clean_(it.memo, 600);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today) throw new Error('지난 날짜는 신청할 수 없어요');
@@ -212,23 +218,37 @@ function create_(d) {
     if (!(p >= 1 && p <= 6 && g >= 1 && g <= 6 && c >= 1 && c <= 20) || !who || !subj || !why) throw new Error('신청 내용을 다시 확인해 주세요');
     if (c > cur.settings.classes[g - 1]) throw new Error(g + '학년은 ' + cur.settings.classes[g - 1] + '반까지 있어요. 반을 다시 골라 주세요');
     const slot = cur.requests.filter(r => r.date === date && r.p === p);
-    if (slot.some(r => r.st === 'ok')) throw new Error(p + '교시는 방금 다른 반 보결이 확정됐어요');
+    const okR = slot.find(r => r.st === 'ok');
+    if (okR) throw new Error(p + (okR.g === g && okR.c === c ? '교시는 이미 같은 반 보결로 확정돼 있어요' : '교시는 방금 다른 반 보결이 확정됐어요'));
     if (cur.blocks.some(b => b.date === date && b.p === p)) throw new Error(p + '교시는 보결 불가 시간이에요');
-    if (slot.some(r => r.g === g && r.c === c && (r.st === 'wait' || r.st === 'ok'))) throw new Error(p + '교시는 이미 같은 반으로 신청돼 있어요');
+    const same = slot.find(r => r.g === g && r.c === c && r.st === 'wait');
+    if (same && direct) { toOk.push(same.id); return; }
+    if (same) throw new Error(p + '교시는 이미 같은 반으로 신청돼 있어요');
     const mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(it.mail || '').trim()) ? String(it.mail).trim().slice(0, 100) : '';
     const dev = /^[a-f0-9]{16,64}$/.test(String(it.dev || '')) ? String(it.dev) : '';
     let id = String(it.id || '');
     if (!/^[a-z0-9]{8,24}$/.test(id) || ids[id]) id = Utilities.getUuid().replace(/-/g, '').slice(0, 12);
     ids[id] = 1;
-    return [id, date, p, g, c, who, subj, why, memo, '대기', '', new Date(), '', String(it.token || '').slice(0, 64), mail, dev];
+    rows.push([id, date, p, g, c, who, subj, why, memo, direct ? '확정' : '대기', '', now, direct ? now : '', direct ? '' : String(it.token || '').slice(0, 64), direct ? '' : mail, direct ? '' : dev]);
+  });
+
+  // 같은 반이 먼저 올려 둔 대기 신청은 확정으로 바꾸고, 그 선생님께 확정 소식을 보내요
+  toOk.forEach(id => {
+    const f = find_(id);
+    f.sh.getRange(f.row, 10, 1, 2).setValues([['확정', '']]);
+    f.sh.getRange(f.row, 13).setValue(now);
+    notify_(f.rec, 'ok');
   });
 
   const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_REQ);
   rows.forEach(r => sh.appendRow(r));
 
-  // 보결전담 선생님 기기로 '새 신청' 알림
-  const r0 = rows[0], ps = rows.map(r => r[2]).sort().join('·');
-  pushToMgr_({ title: '새 보결 신청', body: r0[5] + ' 선생님 · ' + when_(r0[1], ps) + ' · ' + r0[3] + '-' + r0[4] + ' ' + r0[6] + ' (' + r0[7] + ')', tag: 'new_' + r0[0] });
+  // 선생님이 보낸 신청이면 보결전담 선생님 기기로 '새 신청' 알림
+  if (!direct && rows.length) {
+    const r0 = rows[0], ps = rows.map(r => r[2]).sort().join('·');
+    pushToMgr_({ title: '새 보결 신청', body: r0[5] + ' 선생님 · ' + when_(r0[1], ps) + ' · ' + r0[3] + '-' + r0[4] + ' ' + r0[6] + ' (' + r0[7] + ')', tag: 'new_' + r0[0] });
+  }
+  return { made: rows.map(r => r[0]), confirmed: toOk };
 }
 
 function cancel_(d) {
