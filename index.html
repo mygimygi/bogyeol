@@ -352,9 +352,9 @@ dialog:not(.al)[open]{animation:sheet .34s cubic-bezier(.2,.8,.2,1)}
     <p class="lb">교시 · 여러 개 고를 수 있어요</p>
     <div class="gs gp"><div class="pp" id="fP"></div></div>
     <p class="pm" id="fPm"></p>
-    <p class="lb" id="fSL">과목</p>
+    <p class="lb" id="fSL">과목 · 선택</p>
     <div class="gs gp"><div class="chips" id="fS"></div></div>
-    <p class="lb" id="fYL">사유</p>
+    <p class="lb" id="fYL">사유 · 선택</p>
     <div class="gs gp"><div class="chips" id="fY"></div></div>
     <p class="lb">수업 안내</p>
     <div class="gs"><textarea class="ta" id="fM" maxlength="600" placeholder="교과서 쪽수, 활동 내용, 준비물, 학생 유의사항 등"></textarea></div>
@@ -867,7 +867,6 @@ function openForm(pre={}){
   $('#fT').textContent=M?'보결 잡기':'보결 신청';$('#fGo').textContent=M?'확정':'보내기';
   $('#fH').hidden=!M;$('#fMailG').hidden=M;$('#fMailN').hidden=M;
   $('#fWho').placeholder=M?'부탁한 선생님 성함':'선생님 성함';
-  $('#fSL').textContent=M?'과목 · 몰라도 돼요':'과목';$('#fYL').textContent=M?'사유 · 몰라도 돼요':'사유';
   let m={};try{m=JSON.parse(localStorage.getItem('bk-me')||'{}')}catch(e){}
   if(M){$('#fWho').value='';fillC()}
   else{
@@ -1028,7 +1027,7 @@ $('#fm').addEventListener('submit',async e=>{
   e.preventDefault();
   const who=$('#fWho').value.trim(),mail=$('#fMail').value.trim(),g=+$('#fG').value,c=+$('#fC').value,date=$('#fD').value,memo=$('#fM').value.trim(),E=$('#fE'),w=date?pd(date).getDay():0;
   if(mgr)return book(who,g,c,date,memo,E);
-  const err=!who?'선생님 성함을 적어 주세요':(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))?'메일 주소를 확인해 주세요':(!date||date<today()||w===0||w===6||hol(date))?'신청할 날짜를 확인해 주세요':c>nCls(g)?`${g}학년은 ${nCls(g)}반까지 있어요`:!fSel.size?'교시를 하나 이상 골라 주세요':!fSub?'과목을 골라 주세요':!fWhy?'사유를 골라 주세요':'';
+  const err=!who?'선생님 성함을 적어 주세요':(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))?'메일 주소를 확인해 주세요':(!date||date<today()||w===0||w===6||hol(date))?'신청할 날짜를 확인해 주세요':c>nCls(g)?`${g}학년은 ${nCls(g)}반까지 있어요`:!fSel.size?'교시를 하나 이상 골라 주세요':'';
   if(err){E.textContent=err;return}
   try{localStorage.setItem('bk-me',JSON.stringify({who,g,c,mail}))}catch(x){}
   let skip=0;const items=[];
