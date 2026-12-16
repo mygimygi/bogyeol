@@ -60,7 +60,15 @@ h1{font-size:clamp(32px,4vw,40px);font-weight:700;letter-spacing:-.035em;line-he
 #sOk{color:var(--blue)}#sW{color:var(--amb)}
 @media(max-width:860px){.hr{width:100%;flex-wrap:wrap}.wid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.acts{flex-direction:row;flex-wrap:wrap}}
 @media(max-width:560px){.role{display:none}.wid b{font-size:26px}}
+/* 처음 불러오는 동안: 지난번 화면을 흐리게 보여 주고 누를 수 없게 */
+#bootMsg{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 12px;border-radius:999px;background:rgba(255,255,255,.97);box-shadow:0 8px 28px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;max-width:calc(100vw - 24px)}
+#bootMsg i{flex:none;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(0,113,227,.2);border-top-color:var(--blue);animation:bootspin .8s linear infinite}
+#bootMsg span{overflow:hidden;text-overflow:ellipsis}
+@keyframes bootspin{to{transform:rotate(360deg)}}
+.boot #wk,.boot #list,.boot .acts,.boot .wid,.boot #tabs{opacity:.42;pointer-events:none;filter:saturate(.6);transition:opacity .25s,filter .25s}
+@media(prefers-reduced-motion:reduce){#bootMsg i{animation-duration:2.4s}}
 </style>
+<div id="bootMsg" role="status" aria-live="polite" hidden><i></i><span>최신 신청 현황을 불러오는 중이에요</span></div>
 <nav class="nav" id="nav"><div class="w">
   <div class="app"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><span>보결 신청</span></div>
   <div class="nr">
@@ -453,12 +461,16 @@ function rpc(action,data){
   if(MODE==='gas')return new Promise((res,rej)=>google.script.run.withSuccessHandler(s=>{try{res(typeof s==='string'?JSON.parse(s):s)}catch(e){rej(e)}}).withFailureHandler(rej).api(action,JSON.stringify(data||{})));
   return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},data,{action}))}).then(r=>r.json());
 }
-function apply(s){
+function apply(s,cached){
   if(!s)return;const R={},B={};
   for(const r of s.requests||[])if(r.st!=='no'&&r.st!=='cx')R[r.id]=r;
   for(const b of s.blocks||[])B[`${b.date}_${b.p}`]=b;
   const H={};for(const h of s.holidays||[])H[h.date]=h.name;
-  LIVE.R=R;LIVE.B=B;LIVE.H=H;LIVE.S=s.settings||{};LIVE.vapid=s.vapid||'';if(s.ver)ver=s.ver;last=new Date();live='ok';render();
+  LIVE.R=R;LIVE.B=B;LIVE.H=H;LIVE.S=s.settings||{};LIVE.vapid=s.vapid||'';
+  if(cached){render();return}
+  if(s.ver)ver=s.ver;last=new Date();live='ok';boot=false;
+  try{localStorage.setItem('bk-cache',JSON.stringify(s))}catch(e){}
+  render();
 }
 let loading=false,ver='';
 /* full이 아니면 '바뀐 것 있나요?'만 물어요. 바뀌었을 때만 전체 내용을 받아요. */
@@ -467,9 +479,20 @@ async function load(full){
   try{
     const r=await rpc('list',!full&&ver?{since:ver}:{});
     if(r&&r.ok&&r.same){last=new Date();if(live!=='ok'){live='ok';render()}else rLive()}
-    else if(r&&r.ok&&r.state)apply(r.state);else{live='err';rLive()}
+    else if(r&&r.ok&&r.state)apply(r.state);else{live='err';rLive();bootFail()}
   }
-  catch(e){live='err';rLive()}finally{loading=false}
+  catch(e){live='err';rLive();bootFail()}finally{loading=false}
+}
+/* 처음 불러오는 동안에만 잠가요. 5초마다 하는 확인 때는 잠그지 않아요. */
+let boot=MODE!=='demo';
+const BOOT_LOCK=new Set(['slot','new','ok','no','cx','rm','bm','blk','unblk','pick','pickday','pickrow','notice','bmsave']);
+function rBoot(){
+  const on=boot&&K===LIVE;document.body.classList.toggle('boot',on);$('#bootMsg').hidden=!on;
+  if(on)$('#bootMsg span').textContent=live==='slow'?'연결이 늦어요 · 조금만 더 기다려 주세요':'최신 신청 현황을 불러오는 중이에요';
+}
+function bootFail(){
+  if(!boot)return;boot=false;render();
+  toast(Object.keys(LIVE.R).length||Object.keys(LIVE.B).length?'최신 현황을 불러오지 못했어요. 보이는 내용은 지난번 화면이에요':'최신 현황을 불러오지 못했어요. 위쪽 글자를 눌러 다시 시도해 주세요',true);
 }
 /* 화면이 켜져 있으면 5초마다, 10분 넘게 아무것도 안 누르면 30초마다 확인해요. 화면이 꺼지면 쉬어요. */
 let lastAct=Date.now(),nTick=0;
@@ -738,7 +761,7 @@ async function disablePush(){
   render();rPush();
 }
 
-function render(){role();if(bm&&!mgr){bm=false;pick.clear()}rHead();rLive();rGrid();rList();rSlot();rBar();rNews();if($('#fDlg').open)paintP();if($('#nDlg').open)rNotice()}
+function render(){rBoot();role();if(bm&&!mgr){bm=false;pick.clear()}rHead();rLive();rGrid();rList();rSlot();rBar();rNews();if($('#fDlg').open)paintP();if($('#nDlg').open)rNotice()}
 
 /* ---------- 대화 상자 ---------- */
 function openSlot(d,p){slotNow={d,p};rSlot();$('#sDlg').showModal()}
@@ -787,6 +810,7 @@ async function run(el,fn,ok,undo){
 
 async function act(el){
   const a=el.dataset.act,id=el.dataset.id,r=id?K.R[id]:null;
+  if(boot&&K===LIVE&&BOOT_LOCK.has(a))return;
   if(a==='close')return el.closest('dialog').close();
   if(a==='reload'){if(K===LIVE){if(live!=='ok'){live='load';rLive()}await load(true);if(live==='ok')toast('새로 불러왔어요')}return}
   if(a==='prev'||a==='next'){wk=addD(wk,a==='prev'?-7:7);sel=0;return render()}
@@ -926,8 +950,10 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rPush
 
 if(MODE==='demo'){fillDemo();render()}
 else{
+  try{const c=JSON.parse(localStorage.getItem('bk-cache')||'null');if(c)apply(c,true)}catch(e){}
   render();
-  const tm=setTimeout(()=>{if(live==='load'){live='slow';rLive()}},10000);
+  const tm=setTimeout(()=>{if(live==='load'){live='slow';rLive();rBoot()}},10000);
+  setTimeout(()=>{if(boot)bootFail()},25000);
   load().then(()=>clearTimeout(tm));
   if(pin)rpc('login',{pin}).then(r=>{if(!r||!r.ok){setPin('');tabSet=false;render()}}).catch(()=>{});
   setTimeout(poll,5000);
