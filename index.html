@@ -352,10 +352,6 @@ dialog:not(.al)[open]{animation:sheet .34s cubic-bezier(.2,.8,.2,1)}
     <p class="lb">교시 · 여러 개 고를 수 있어요</p>
     <div class="gs gp"><div class="pp" id="fP"></div></div>
     <p class="pm" id="fPm"></p>
-    <p class="lb" id="fSL">과목 · 선택</p>
-    <div class="gs gp"><div class="chips" id="fS"></div></div>
-    <p class="lb" id="fYL">사유 · 선택</p>
-    <div class="gs gp"><div class="chips" id="fY"></div></div>
     <p class="lb">수업 안내</p>
     <div class="gs"><textarea class="ta" id="fM" maxlength="600" placeholder="교과서 쪽수, 활동 내용, 준비물, 학생 유의사항 등"></textarea></div>
     <p class="err" id="fE" role="alert"></p>
@@ -443,8 +439,6 @@ const nextSchoolDay=()=>{let d=addD(new Date(),0);while(d.getDay()===0||d.getDay
 const rnd=n=>{try{return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('')}catch(e){let s='';while(s.length<n*2)s+=Math.random().toString(16).slice(2);return s.slice(0,n*2)}};
 const P=[1,2,3,4,5,6];
 const DEF_T=['09:00','09:50','10:50','11:40','13:20','14:10'];
-const SUBJ=['국어','수학','사회','과학','영어','체육','음악','미술','도덕','실과','통합','창체','기타'];
-const WHY=['출장','연수','병가','조퇴','연가','공가','기타'];
 const ST={ok:'확정',wait:'대기',no:'반려',cx:'취소'};
 const EMPTY={wait:'확정을 기다리는 신청이 없어요.',ok:'앞으로 확정된 보결이 없어요.',mine:'이 기기에서 보낸 신청이 여기에 보여요. 위 시간표에서 빈 칸을 눌러 신청해 보세요.',all:'아직 들어온 신청이 없어요.'};
 const IC_OK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -455,7 +449,7 @@ const DEF_HOL=Object.fromEntries([["2026-01-01", "신정"], ["2026-02-16", "설�
 for(const[a,b,n]of[['2026-12-31','2027-01-31','겨울방학'],['2027-02-15','2027-02-28','봄방학']])for(let t=Date.parse(a+'T00:00:00Z');t<=Date.parse(b+'T00:00:00Z');t+=864e5){const d=new Date(t).toISOString().slice(0,10);if(!DEF_HOL[d])DEF_HOL[d]=n}
 const LIVE={R:{},B:{},S:{},H:{}},DEMO={R:{},B:{},S:{},H:DEF_HOL};
 let K=MODE==='demo'?DEMO:LIVE,live='load',last=null,pin='',mgr=false;
-let wk=thisWeek(),sel=tIdx(),tab='mine',tabSet=false,slotNow=null,fSel=new Set(),fSub='',fWhy='';
+let wk=thisWeek(),sel=tIdx(),tab='mine',tabSet=false,slotNow=null,fSel=new Set();
 let tok={};const demoMine=new Set(),demoBin={};
 let bm=false;const pick=new Map();
 /* 앱 알림 */
@@ -655,9 +649,9 @@ function cell(d,p,i,t){
   if(hol(d))return holCell(d,p,i,t);
   const past=d<t,b=blk(d,p),rs=inSlot(d,p),ok=rs.find(r=>stOf(r)==='ok'),w=rs.filter(r=>stOf(r)==='wait');
   let c='c',x='';
-  if(ok){c+=' ok';x=`<span class="tag">확정</span><span class="t">${esc(cls(ok))}${ok.subj?' '+esc(ok.subj):''}</span><span class="m">${esc(ok.who)}${ok.why?' · '+esc(ok.why):''}${w.length?` · 대기 ${w.length}`:''}</span>`}
+  if(ok){c+=' ok';x=`<span class="tag">확정</span><span class="t">${esc(cls(ok))}</span><span class="m">${esc(ok.who)}${w.length?` · 대기 ${w.length}`:''}</span>`}
   else if(b){c+=' blk';x=`<span class="tag">불가</span><span class="m">${esc(b.note||'보결 불가 시간')}</span>`}
-  else if(w.length){c+=' wait';x=`<span class="tag">대기 ${w.length}${w.length>1?' · 겹침':''}</span><span class="t">${esc(cls(w[0]))}${w[0].subj?' '+esc(w[0].subj):''}</span><span class="m">${esc(w[0].who)}${w.length>1?` 외 ${w.length-1}명`:''}</span>`}
+  else if(w.length){c+=' wait';x=`<span class="tag">대기 ${w.length}${w.length>1?' · 겹침':''}</span><span class="t">${esc(cls(w[0]))}</span><span class="m">${esc(w[0].who)}${w.length>1?` 외 ${w.length-1}명`:''}</span>`}
   else if(!past)x=`<span class="add">${mgr?'+ 잡기':'+ 신청'}</span>`;
   if(past)c+=' past';
   return `<button type="button" class="${c}" data-d="${i}" data-act="slot" data-date="${d}" data-p="${p}"${past&&!x?' disabled':''} aria-label="${md(d)} ${p}교시">${x}</button>`;
@@ -670,7 +664,7 @@ function cellBM(d,p,i,t){
   if(hol(d))return holCell(d,p,i,t);
   const k=`${d}_${p}`,past=d<t,b=blk(d,p),rs=inSlot(d,p),ok=rs.find(r=>stOf(r)==='ok'),w=rs.filter(r=>stOf(r)==='wait').length,m=pick.get(k);
   let c='c',x='';
-  if(ok){c+=' ok';x=`<span class="tag">확정</span><span class="t">${esc(cls(ok))}${ok.subj?' '+esc(ok.subj):''}</span><span class="m">막을 수 없어요</span>`}
+  if(ok){c+=' ok';x=`<span class="tag">확정</span><span class="t">${esc(cls(ok))}</span><span class="m">막을 수 없어요</span>`}
   else if(m==='add'){c+=' blk pk';x=`<span class="tag">불가로 고름</span>${w?`<span class="m">대기 ${w}건 있음</span>`:''}`}
   else if(m==='del'){c+=' un';x=`<span class="tag">풀기</span><span class="m">${esc((b&&b.note)||'보결 불가 시간')}</span>`}
   else if(b){c+=' blk';x=`<span class="tag">불가</span><span class="m">${esc(b.note||'보결 불가 시간')}</span>`}
@@ -737,7 +731,7 @@ function card(r,t){
     if(!fut)a+=`<button type="button" class="btn dg" data-act="rm" data-id="${id}">삭제</button>`;
   }
   if(isMine(r)&&fut&&(s==='wait'||s==='ok'))a+=`<button type="button" class="btn dg" data-act="cx" data-id="${id}">신청 취소</button>`;
-  return `<article class="row ${s}"><div class="pb">${esc(r.p)}<small>교시</small></div><div class="rb"><div class="rt"><b>${esc(r.g)}학년 ${esc(r.c)}반${r.subj?' · '+esc(r.subj):''}</b><span class="st ${s}">${ST[s]}</span></div><div class="rs">${esc(r.who)} 선생님${r.why?' · '+esc(r.why):''}</div>${r.memo?`<div class="memo">${esc(r.memo)}</div>`:''}${r.note?`<div class="note">보결전담 메모 · ${esc(r.note)}</div>`:''}${warn?`<div class="warn">${esc(warn)}</div>`:''}${a?`<div class="ca">${a}</div>`:''}</div></article>`;
+  return `<article class="row ${s}"><div class="pb">${esc(r.p)}<small>교시</small></div><div class="rb"><div class="rt"><b>${esc(r.g)}학년 ${esc(r.c)}반</b><span class="st ${s}">${ST[s]}</span></div><div class="rs">${esc(r.who)} 선생님</div>${r.memo?`<div class="memo">${esc(r.memo)}</div>`:''}${r.note?`<div class="note">보결전담 메모 · ${esc(r.note)}</div>`:''}${warn?`<div class="warn">${esc(warn)}</div>`:''}${a?`<div class="ca">${a}</div>`:''}</div></article>`;
 }
 
 function rList(){
@@ -777,7 +771,6 @@ function paintP(){
     b.disabled=dis;b.classList.toggle('busy',busy);b.setAttribute('aria-pressed',fSel.has(p));b.lastElementChild.textContent=st;
   });
 }
-function paintChips(){$$('[data-fs]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fs===fSub));$$('[data-fy]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fy===fWhy))}
 
 /* 이 기기에서 보낸 신청이 확정·반려되면 위쪽 카드로 알려요. '확인'을 누를 때까지 남아 있어요. */
 function rNews(){
@@ -875,8 +868,8 @@ function openForm(pre={}){
     if(m.g)$('#fG').value=m.g;fillC(m.c);if(!$('#fMail').value&&m.mail)$('#fMail').value=m.mail;
   }
   const t=today(),dd=$('#fD');dd.min=t;dd.value=pre.date||(dd.value&&dd.value>=t?dd.value:nextSchoolDay());
-  fSel=new Set(pre.p?[pre.p]:[]);fSub='';fWhy='';$('#fM').value='';$('#fE').textContent='';
-  paintChips();paintP();$('#fDlg').showModal();
+  fSel=new Set(pre.p?[pre.p]:[]);$('#fM').value='';$('#fE').textContent='';
+  paintP();$('#fDlg').showModal();
   if(!$('#fWho').value)$('#fWho').focus();
 }
 function notice(d){
@@ -1006,17 +999,13 @@ $('#fG').addEventListener('change',()=>fillC());
 $('#cPer').innerHTML='<span></span>'+'월화수목금'.split('').map(d=>`<b>${d}</b>`).join('')+[1,2,3,4,5,6].map(g=>`<span>${g}학년</span>`+[0,1,2,3,4].map(i=>`<select data-g="${g}" data-w="${i}" aria-label="${g}학년 ${'월화수목금'[i]}요일 교시 수">${[1,2,3,4,5,6].map(n=>`<option value="${n}">${n}</option>`).join('')}</select>`).join('')).join('');
 $('#cCls').innerHTML=[1,2,3,4,5,6].map(g=>`<label class="fr"><span>${g}학년</span><select class="fi" data-g="${g}">${Array.from({length:20},(_,i)=>`<option value="${i+1}">${i+1}반</option>`).join('')}</select></label>`).join('');
 $('#fP').innerHTML=P.map(p=>`<button type="button" class="chip" data-fp="${p}" aria-pressed="false">${p}교시<small></small></button>`).join('');
-$('#fS').innerHTML=SUBJ.map(s=>`<button type="button" class="chip" data-fs="${s}" aria-pressed="false">${s}</button>`).join('');
-$('#fY').innerHTML=WHY.map(s=>`<button type="button" class="chip" data-fy="${s}" aria-pressed="false">${s}</button>`).join('');
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&!el.disabled)act(el)});
 $('#sDlg').addEventListener('close',()=>{slotNow=null});
 $('#aP').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#aOk').click()}});
 $('#fm').addEventListener('click',e=>{
-  const b=e.target.closest('[data-fp],[data-fs],[data-fy]');if(!b||b.disabled)return;
-  if(b.dataset.fp){const p=+b.dataset.fp;fSel.has(p)?fSel.delete(p):fSel.add(p);paintP()}
-  else if(b.dataset.fs){fSub=fSub===b.dataset.fs?'':b.dataset.fs;paintChips()}
-  else{fWhy=fWhy===b.dataset.fy?'':b.dataset.fy;paintChips()}
+  const b=e.target.closest('[data-fp]');if(!b||b.disabled)return;
+  const p=+b.dataset.fp;fSel.has(p)?fSel.delete(p):fSel.add(p);paintP();
   $('#fE').textContent='';
 });
 $('#fD').addEventListener('change',paintP);
@@ -1033,7 +1022,7 @@ $('#fm').addEventListener('submit',async e=>{
   let skip=0;const items=[];
   for(const p of [...fSel].sort()){
     if(inSlot(date,p).some(r=>r.g===g&&r.c===c&&(stOf(r)==='wait'||stOf(r)==='ok'))){skip++;continue}
-    items.push({id:rnd(6),token:rnd(12),date,p,g,c,who,subj:fSub,why:fWhy,memo,mail,dev:pushOn?devId():''});
+    items.push({id:rnd(6),token:rnd(12),date,p,g,c,who,memo,mail,dev:pushOn?devId():''});
   }
   if(!items.length){E.textContent='이미 같은 반으로 신청한 시간이에요';return}
   const btn=$('#fGo');btn.disabled=true;E.textContent='';
@@ -1052,7 +1041,7 @@ async function book(who,g,c,date,memo,E){
   let skip=0;const items=[];
   for(const p of [...fSel].sort()){
     if(inSlot(date,p).some(r=>r.g===g&&r.c===c&&stOf(r)==='ok')){skip++;continue}
-    items.push({id:rnd(6),date,p,g,c,who,subj:fSub,why:fWhy,memo});
+    items.push({id:rnd(6),date,p,g,c,who,memo});
   }
   if(!items.length){E.textContent='이미 같은 반 보결로 확정된 시간이에요';return}
   const btn=$('#fGo');btn.disabled=true;E.textContent='';
