@@ -215,7 +215,7 @@ function create_(d) {
     if (dow === 0 || dow === 6) throw new Error('주말은 신청할 수 없어요');
     const hol = cur.holidays.find(h => h.date === date);
     if (hol) throw new Error(hol.name + '(이)라 신청할 수 없어요');
-    if (!(p >= 1 && p <= 6 && g >= 1 && g <= 6 && c >= 1 && c <= 20) || !who || !subj || !why) throw new Error('신청 내용을 다시 확인해 주세요');
+    if (!(p >= 1 && p <= 6 && g >= 1 && g <= 6 && c >= 1 && c <= 20) || !who || (!direct && (!subj || !why))) throw new Error('신청 내용을 다시 확인해 주세요'); // 보결 잡기는 과목·사유를 비워도 돼요
     if (c > cur.settings.classes[g - 1]) throw new Error(g + '학년은 ' + cur.settings.classes[g - 1] + '반까지 있어요. 반을 다시 골라 주세요');
     const slot = cur.requests.filter(r => r.date === date && r.p === p);
     const okR = slot.find(r => r.st === 'ok');
@@ -337,7 +337,7 @@ function notify_(rec, kind) {
     unno: ['반려 취소', '반려가 취소돼 다시 확정을 기다리고 있어요.']
   }[kind];
   if (!T) return;
-  const when = when_(rec[1], Number(rec[2])), cls = rec[3] + '학년 ' + rec[4] + '반 ' + rec[6];
+  const when = when_(rec[1], Number(rec[2])), cls = rec[3] + '학년 ' + rec[4] + '반' + (rec[6] ? ' ' + rec[6] : '');
 
   const dev = String(rec[15] || '');
   if (dev) pushTo_([dev], { title: '보결 ' + T[0], body: when + ' ' + cls + ' ' + T[1], tag: 'req_' + rec[0] });
@@ -348,11 +348,11 @@ function notify_(rec, kind) {
     if (MailApp.getRemainingDailyQuota() < 1) return;
     const s = settingsGet_(), url = appUrl_();
     const body = rec[5] + ' 선생님, ' + when + ' ' + cls + ' ' + T[1] + '\n\n'
-      + '· 날짜: ' + when + '\n· 반·과목: ' + cls + '\n· 사유: ' + rec[7]
+      + '· 날짜: ' + when + '\n· 반·과목: ' + cls + (rec[7] ? '\n· 사유: ' + rec[7] : '')
       + (s.name ? '\n· 보결전담: ' + s.name + ' 선생님' : '')
       + (url ? '\n\n보결 신청 페이지: ' + url : '')
       + '\n\n이 메일은 보결 신청 페이지에서 자동으로 보냈어요.';
-    MailApp.sendEmail({ to: to, subject: '[보결 ' + T[0] + '] ' + when + ' ' + rec[3] + '-' + rec[4] + ' ' + rec[6], body: body, name: (s.school ? s.school + ' ' : '') + '보결 신청' });
+    MailApp.sendEmail({ to: to, subject: '[보결 ' + T[0] + '] ' + when + ' ' + rec[3] + '-' + rec[4] + (rec[6] ? ' ' + rec[6] : ''), body: body, name: (s.school ? s.school + ' ' : '') + '보결 신청' });
   } catch (e) { /* 메일 보내기에 실패해도 확정·반려는 그대로예요 */ }
 }
 
