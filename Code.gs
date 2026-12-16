@@ -23,6 +23,7 @@ const HEAD_HOL = ['날짜', '이름', '끝 날짜'];
 const DEF_HOL = [['2026-01-01','신정'],['2026-02-16','설날 연휴'],['2026-02-17','설날'],['2026-02-18','설날 연휴'],['2026-03-01','삼일절'],['2026-03-02','대체공휴일(삼일절)'],['2026-05-01','노동절'],['2026-05-05','어린이날'],['2026-05-24','부처님오신날'],['2026-05-25','대체공휴일(부처님오신날)'],['2026-06-03','지방선거일'],['2026-06-06','현충일'],['2026-07-17','제헌절'],['2026-08-15','광복절'],['2026-08-17','대체공휴일(광복절)'],['2026-09-24','추석 연휴'],['2026-09-25','추석'],['2026-09-26','추석 연휴'],['2026-10-03','개천절'],['2026-10-05','대체공휴일(개천절)'],['2026-10-09','한글날'],['2026-12-25','성탄절'],['2026-12-31','겨울방학','2027-01-31'],['2027-01-01','신정'],['2027-02-06','설날 연휴'],['2027-02-07','설날'],['2027-02-08','설날 연휴'],['2027-02-09','대체공휴일(설날)'],['2027-02-15','봄방학','2027-02-28'],['2027-03-01','삼일절'],['2027-05-01','노동절'],['2027-05-03','대체공휴일(노동절)'],['2027-05-05','어린이날'],['2027-05-13','부처님오신날'],['2027-06-06','현충일'],['2027-07-17','제헌절'],['2027-07-19','대체공휴일(제헌절)'],['2027-08-15','광복절'],['2027-08-16','대체공휴일(광복절)'],['2027-09-14','추석 연휴'],['2027-09-15','추석'],['2027-09-16','추석 연휴'],['2027-10-03','개천절'],['2027-10-04','대체공휴일(개천절)'],['2027-10-09','한글날'],['2027-10-11','대체공휴일(한글날)'],['2027-12-25','성탄절'],['2027-12-27','대체공휴일(성탄절)']];
 const HEAD_BLK = ['날짜', '교시', '사유'];
 const DEF_TIMES = ['09:00', '09:50', '10:50', '11:40', '13:20', '14:10'];
+const DEF_CLS = 12; // 학년별 반 수를 정하지 않았을 때 신청서에서 고를 수 있는 반 수
 const ST_CODE = { '대기': 'wait', '확정': 'ok', '반려': 'no', '취소': 'cx' };
 const ST_NAME = { wait: '대기', ok: '확정', no: '반려', cx: '취소' };
 
@@ -154,7 +155,7 @@ function build_() {
   let vapid = '';
   try { vapid = vapid_().pub; } catch (e) { /* 알림 열쇠를 못 만들면 앱 알림만 꺼져요 */ }
   const holidays = holidays_(rows_(SHEET_HOL, HEAD_HOL.length), tz, from);
-  return { requests, blocks, holidays, settings: { school: s.school, name: s.name, times: s.times }, vapid };
+  return { requests, blocks, holidays, settings: { school: s.school, name: s.name, times: s.times, classes: s.classes }, vapid };
 }
 
 /**
@@ -208,6 +209,7 @@ function create_(d) {
     const hol = cur.holidays.find(h => h.date === date);
     if (hol) throw new Error(hol.name + '(이)라 신청할 수 없어요');
     if (!(p >= 1 && p <= 6 && g >= 1 && g <= 6 && c >= 1 && c <= 20) || !who || !subj || !why) throw new Error('신청 내용을 다시 확인해 주세요');
+    if (c > cur.settings.classes[g - 1]) throw new Error(g + '학년은 ' + cur.settings.classes[g - 1] + '반까지 있어요. 반을 다시 골라 주세요');
     const slot = cur.requests.filter(r => r.date === date && r.p === p);
     if (slot.some(r => r.st === 'ok')) throw new Error(p + '교시는 방금 다른 반 보결이 확정됐어요');
     if (cur.blocks.some(b => b.date === date && b.p === p)) throw new Error(p + '교시는 보결 불가 시간이에요');
@@ -629,13 +631,18 @@ function settingsGet_() {
     school: String(m['학교 이름'] || '').trim(),
     name: String(m['보결전담 선생님'] || '').trim(),
     pin: String(pin == null ? '' : pin).trim(),
-    times: DEF_TIMES.map((x, i) => tm(m[(i + 1) + '교시 시작'], i))
+    times: DEF_TIMES.map((x, i) => tm(m[(i + 1) + '교시 시작'], i)),
+    classes: [1, 2, 3, 4, 5, 6].map(g => { const n = Math.floor(Number(m[g + '학년 반 수'])); return n >= 1 && n <= 20 ? n : DEF_CLS; })
   };
 }
 
 function settingsSave_(d) {
   const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_SET);
   const vals = { '학교 이름': clean_(d.school, 30), '보결전담 선생님': clean_(d.name, 20) };
+  (Array.isArray(d.classes) ? d.classes : []).slice(0, 6).forEach((n, i) => {
+    n = Math.floor(Number(n));
+    if (n >= 1 && n <= 20) vals[(i + 1) + '학년 반 수'] = String(n);
+  });
   (Array.isArray(d.times) ? d.times : []).slice(0, 6).forEach((t, i) => {
     if (/^\d{2}:\d{2}$/.test(String(t))) vals[(i + 1) + '교시 시작'] = String(t);
   });
@@ -671,6 +678,7 @@ function ensure_() {
     sh.getRange(1, 1, sh.getMaxRows(), 2).setNumberFormat('@');
     const pin = String(Math.floor(100000 + Math.random() * 900000));
     const rows = [['항목', '값'], ['학교 이름', ''], ['보결전담 선생님', ''], ['보결전담 비밀번호', pin]]
+      .concat([1, 2, 3, 4, 5, 6].map(g => [g + '학년 반 수', String(DEF_CLS)]))
       .concat(DEF_TIMES.map((t, i) => [(i + 1) + '교시 시작', t]));
     sh.getRange(1, 1, rows.length, 2).setValues(rows);
     sh.getRange(1, 1, 1, 2).setFontWeight('bold');
