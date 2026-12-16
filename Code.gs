@@ -24,6 +24,7 @@ const DEF_HOL = [['2026-01-01','신정'],['2026-02-16','설날 연휴'],['2026-0
 const HEAD_BLK = ['날짜', '교시', '사유'];
 const DEF_TIMES = ['09:00', '09:50', '10:50', '11:40', '13:20', '14:10'];
 const DEF_CLS = 12; // 학년별 반 수를 정하지 않았을 때 신청서에서 고를 수 있는 반 수
+const DEF_PER = [6, 6, 6, 6, 6]; // 학년별 요일(월~금) 수업 교시 수를 정하지 않았을 때
 const ST_CODE = { '대기': 'wait', '확정': 'ok', '반려': 'no', '취소': 'cx' };
 const ST_NAME = { wait: '대기', ok: '확정', no: '반려', cx: '취소' };
 
@@ -155,7 +156,7 @@ function build_() {
   let vapid = '';
   try { vapid = vapid_().pub; } catch (e) { /* 알림 열쇠를 못 만들면 앱 알림만 꺼져요 */ }
   const holidays = holidays_(rows_(SHEET_HOL, HEAD_HOL.length), tz, from);
-  return { requests, blocks, holidays, settings: { school: s.school, name: s.name, times: s.times, classes: s.classes }, vapid };
+  return { requests, blocks, holidays, settings: { school: s.school, name: s.name, times: s.times, classes: s.classes, periods: s.periods }, vapid };
 }
 
 /**
@@ -632,8 +633,15 @@ function settingsGet_() {
     name: String(m['보결전담 선생님'] || '').trim(),
     pin: String(pin == null ? '' : pin).trim(),
     times: DEF_TIMES.map((x, i) => tm(m[(i + 1) + '교시 시작'], i)),
-    classes: [1, 2, 3, 4, 5, 6].map(g => { const n = Math.floor(Number(m[g + '학년 반 수'])); return n >= 1 && n <= 20 ? n : DEF_CLS; })
+    classes: [1, 2, 3, 4, 5, 6].map(g => { const n = Math.floor(Number(m[g + '학년 반 수'])); return n >= 1 && n <= 20 ? n : DEF_CLS; }),
+    periods: [1, 2, 3, 4, 5, 6].map(g => perParse_(m[g + '학년 교시 수']))
   };
+}
+
+/** '5,5,4,5,4'처럼 적은 월~금 수업 교시 수를 읽어요. 잘못 적었으면 기본값(모두 6교시)을 써요. */
+function perParse_(v) {
+  const a = String(v == null ? '' : v).split(/[^0-9]+/).filter(Boolean).map(Number);
+  return a.length === 5 && a.every(n => n >= 1 && n <= 6) ? a : DEF_PER.slice();
 }
 
 function settingsSave_(d) {
@@ -642,6 +650,11 @@ function settingsSave_(d) {
   (Array.isArray(d.classes) ? d.classes : []).slice(0, 6).forEach((n, i) => {
     n = Math.floor(Number(n));
     if (n >= 1 && n <= 20) vals[(i + 1) + '학년 반 수'] = String(n);
+  });
+  (Array.isArray(d.periods) ? d.periods : []).slice(0, 6).forEach((a, i) => {
+    if (!Array.isArray(a) || a.length !== 5) return;
+    const n = a.map(x => Math.floor(Number(x)));
+    if (n.every(x => x >= 1 && x <= 6)) vals[(i + 1) + '학년 교시 수'] = n.join(',');
   });
   (Array.isArray(d.times) ? d.times : []).slice(0, 6).forEach((t, i) => {
     if (/^\d{2}:\d{2}$/.test(String(t))) vals[(i + 1) + '교시 시작'] = String(t);
@@ -679,6 +692,7 @@ function ensure_() {
     const pin = String(Math.floor(100000 + Math.random() * 900000));
     const rows = [['항목', '값'], ['학교 이름', ''], ['보결전담 선생님', ''], ['보결전담 비밀번호', pin]]
       .concat([1, 2, 3, 4, 5, 6].map(g => [g + '학년 반 수', String(DEF_CLS)]))
+      .concat([1, 2, 3, 4, 5, 6].map(g => [g + '학년 교시 수', DEF_PER.join(',')]))
       .concat(DEF_TIMES.map((t, i) => [(i + 1) + '교시 시작', t]));
     sh.getRange(1, 1, rows.length, 2).setValues(rows);
     sh.getRange(1, 1, 1, 2).setFontWeight('bold');
