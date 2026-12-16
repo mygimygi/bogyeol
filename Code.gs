@@ -209,13 +209,13 @@ function create_(d) {
 
   items.forEach(it => {
     const date = String(it.date || ''), p = Number(it.p), g = Number(it.g), c = Number(it.c);
-    const who = clean_(it.who, 20), subj = clean_(it.subj, 20), why = clean_(it.why, 20), memo = clean_(it.memo, 600);
+    const who = clean_(it.who, 20), memo = clean_(it.memo, 600); // 과목·사유는 받지 않아요(시트의 그 칸은 비워 둬요)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < today) throw new Error('지난 날짜는 신청할 수 없어요');
     const dow = new Date(date + 'T12:00:00Z').getUTCDay();
     if (dow === 0 || dow === 6) throw new Error('주말은 신청할 수 없어요');
     const hol = cur.holidays.find(h => h.date === date);
     if (hol) throw new Error(hol.name + '(이)라 신청할 수 없어요');
-    if (!(p >= 1 && p <= 6 && g >= 1 && g <= 6 && c >= 1 && c <= 20) || !who) throw new Error('신청 내용을 다시 확인해 주세요'); // 과목·사유는 비워도 돼요
+    if (!(p >= 1 && p <= 6 && g >= 1 && g <= 6 && c >= 1 && c <= 20) || !who) throw new Error('신청 내용을 다시 확인해 주세요');
     if (c > cur.settings.classes[g - 1]) throw new Error(g + '학년은 ' + cur.settings.classes[g - 1] + '반까지 있어요. 반을 다시 골라 주세요');
     const slot = cur.requests.filter(r => r.date === date && r.p === p);
     const okR = slot.find(r => r.st === 'ok');
@@ -229,7 +229,7 @@ function create_(d) {
     let id = String(it.id || '');
     if (!/^[a-z0-9]{8,24}$/.test(id) || ids[id]) id = Utilities.getUuid().replace(/-/g, '').slice(0, 12);
     ids[id] = 1;
-    rows.push([id, date, p, g, c, who, subj, why, memo, direct ? '확정' : '대기', '', now, direct ? now : '', direct ? '' : String(it.token || '').slice(0, 64), direct ? '' : mail, direct ? '' : dev]);
+    rows.push([id, date, p, g, c, who, '', '', memo, direct ? '확정' : '대기', '', now, direct ? now : '', direct ? '' : String(it.token || '').slice(0, 64), direct ? '' : mail, direct ? '' : dev]);
   });
 
   // 같은 반이 먼저 올려 둔 대기 신청은 확정으로 바꾸고, 그 선생님께 확정 소식을 보내요
@@ -246,7 +246,7 @@ function create_(d) {
   // 선생님이 보낸 신청이면 보결전담 선생님 기기로 '새 신청' 알림
   if (!direct && rows.length) {
     const r0 = rows[0], ps = rows.map(r => r[2]).sort().join('·');
-    pushToMgr_({ title: '새 보결 신청', body: r0[5] + ' 선생님 · ' + when_(r0[1], ps) + ' · ' + r0[3] + '-' + r0[4] + (r0[6] ? ' ' + r0[6] : '') + (r0[7] ? ' (' + r0[7] + ')' : ''), tag: 'new_' + r0[0] });
+    pushToMgr_({ title: '새 보결 신청', body: r0[5] + ' 선생님 · ' + when_(r0[1], ps) + ' · ' + r0[3] + '-' + r0[4], tag: 'new_' + r0[0] });
   }
   return { made: rows.map(r => r[0]), confirmed: toOk };
 }
@@ -337,7 +337,7 @@ function notify_(rec, kind) {
     unno: ['반려 취소', '반려가 취소돼 다시 확정을 기다리고 있어요.']
   }[kind];
   if (!T) return;
-  const when = when_(rec[1], Number(rec[2])), cls = rec[3] + '학년 ' + rec[4] + '반' + (rec[6] ? ' ' + rec[6] : '');
+  const when = when_(rec[1], Number(rec[2])), cls = rec[3] + '학년 ' + rec[4] + '반';
 
   const dev = String(rec[15] || '');
   if (dev) pushTo_([dev], { title: '보결 ' + T[0], body: when + ' ' + cls + ' ' + T[1], tag: 'req_' + rec[0] });
@@ -348,11 +348,11 @@ function notify_(rec, kind) {
     if (MailApp.getRemainingDailyQuota() < 1) return;
     const s = settingsGet_(), url = appUrl_();
     const body = rec[5] + ' 선생님, ' + when + ' ' + cls + ' ' + T[1] + '\n\n'
-      + '· 날짜: ' + when + '\n· 반·과목: ' + cls + (rec[7] ? '\n· 사유: ' + rec[7] : '')
+      + '· 날짜: ' + when + '\n· 반: ' + cls
       + (s.name ? '\n· 보결전담: ' + s.name + ' 선생님' : '')
       + (url ? '\n\n보결 신청 페이지: ' + url : '')
       + '\n\n이 메일은 보결 신청 페이지에서 자동으로 보냈어요.';
-    MailApp.sendEmail({ to: to, subject: '[보결 ' + T[0] + '] ' + when + ' ' + rec[3] + '-' + rec[4] + (rec[6] ? ' ' + rec[6] : ''), body: body, name: (s.school ? s.school + ' ' : '') + '보결 신청' });
+    MailApp.sendEmail({ to: to, subject: '[보결 ' + T[0] + '] ' + when + ' ' + rec[3] + '-' + rec[4], body: body, name: (s.school ? s.school + ' ' : '') + '보결 신청' });
   } catch (e) { /* 메일 보내기에 실패해도 확정·반려는 그대로예요 */ }
 }
 
