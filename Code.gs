@@ -215,7 +215,7 @@ function create_(d) {
     if (dow === 0 || dow === 6) throw new Error('주말은 신청할 수 없어요');
     const hol = cur.holidays.find(h => h.date === date);
     if (hol) throw new Error(hol.name + '(이)라 신청할 수 없어요');
-    if (!(p >= 1 && p <= 6 && g >= 1 && g <= 6 && c >= 1 && c <= 20) || !who || (!direct && (!subj || !why))) throw new Error('신청 내용을 다시 확인해 주세요'); // 보결 잡기는 과목·사유를 비워도 돼요
+    if (!(p >= 1 && p <= 6 && g >= 1 && g <= 6 && c >= 1 && c <= 20) || !who) throw new Error('신청 내용을 다시 확인해 주세요'); // 과목·사유는 비워도 돼요
     if (c > cur.settings.classes[g - 1]) throw new Error(g + '학년은 ' + cur.settings.classes[g - 1] + '반까지 있어요. 반을 다시 골라 주세요');
     const slot = cur.requests.filter(r => r.date === date && r.p === p);
     const okR = slot.find(r => r.st === 'ok');
@@ -246,7 +246,7 @@ function create_(d) {
   // 선생님이 보낸 신청이면 보결전담 선생님 기기로 '새 신청' 알림
   if (!direct && rows.length) {
     const r0 = rows[0], ps = rows.map(r => r[2]).sort().join('·');
-    pushToMgr_({ title: '새 보결 신청', body: r0[5] + ' 선생님 · ' + when_(r0[1], ps) + ' · ' + r0[3] + '-' + r0[4] + ' ' + r0[6] + ' (' + r0[7] + ')', tag: 'new_' + r0[0] });
+    pushToMgr_({ title: '새 보결 신청', body: r0[5] + ' 선생님 · ' + when_(r0[1], ps) + ' · ' + r0[3] + '-' + r0[4] + (r0[6] ? ' ' + r0[6] : '') + (r0[7] ? ' (' + r0[7] + ')' : ''), tag: 'new_' + r0[0] });
   }
   return { made: rows.map(r => r[0]), confirmed: toOk };
 }
