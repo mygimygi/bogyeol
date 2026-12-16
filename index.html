@@ -272,6 +272,7 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.8,.2,1)}
 @media(hover:hover){.tb:hover:not(:disabled){background:var(--tint)}}.tb.r{justify-self:end;font-weight:600}.tb:disabled{color:#b8b8bd}
 .db{padding:16px;overflow:auto;display:flex;flex-direction:column}.db>*{flex:none}
 .lb{font-size:13px;color:var(--mut);margin:20px 16px 7px}
+.cls{display:grid;grid-template-columns:1fr 1fr}.cls .fr:nth-child(2)::before{display:none}.cls .fr:nth-child(odd){box-shadow:inset -1px 0 0 var(--sep)}
 .gs{background:var(--card);border-radius:14px;overflow:hidden}
 .gp{padding:12px}
 .fr{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;position:relative}
@@ -365,6 +366,9 @@ dialog:not(.al)[open]{animation:sheet .34s cubic-bezier(.2,.8,.2,1)}
       <label class="fr"><span>학교 이름</span><input class="fi" id="cS" maxlength="30" placeholder="햇살초등학교"></label>
       <label class="fr"><span>보결전담</span><input class="fi" id="cN" maxlength="20" placeholder="선생님 성함"></label>
     </div>
+    <p class="lb">학년별 반 수</p>
+    <div class="gs cls" id="cCls"></div>
+    <p class="lb">신청서의 ‘반’에서는 학년마다 여기 정한 반까지만 고를 수 있어요.</p>
     <p class="lb">바꾼 내용은 모든 선생님 화면에 함께 적용돼요. 보결전담 비밀번호는 구글 시트의 ‘설정’ 탭에서 바꿀 수 있어요.</p>
     <p class="err" id="cE" role="alert"></p>
   </div>
@@ -520,7 +524,7 @@ function demoDo(a,d){
   else if(a==='restore'&&demoBin[d.id]){R[d.id]=demoBin[d.id];delete demoBin[d.id]}
   else if(a==='block')DEMO.B[`${d.date}_${d.p}`]={date:d.date,p:d.p,note:d.note||''};
   else if(a==='unblock')delete DEMO.B[`${d.date}_${d.p}`];
-  else if(a==='settings')DEMO.S={...DEMO.S,school:d.school,name:d.name,times:d.times};
+  else if(a==='settings')DEMO.S={...DEMO.S,school:d.school,name:d.name,times:d.times,classes:d.classes||DEMO.S.classes};
   else if(a==='blockMany'){
     const added=[],removed=[];let skipped=0;
     for(const x of d.del||[]){const k=`${x.date}_${x.p}`;if(DEMO.B[k]){removed.push({...DEMO.B[k]});delete DEMO.B[k]}}
@@ -765,14 +769,23 @@ async function disablePush(){
   render();rPush();
 }
 
-function render(){rBoot();role();if(bm&&!mgr){bm=false;pick.clear()}rHead();rLive();rGrid();rList();rSlot();rBar();rNews();if($('#fDlg').open)paintP();if($('#nDlg').open)rNotice()}
+function render(){rBoot();role();if(bm&&!mgr){bm=false;pick.clear()}rHead();rLive();rGrid();rList();rSlot();rBar();rNews();if($('#fDlg').open){fillC();paintP()}if($('#nDlg').open)rNotice()}
 
 /* ---------- 대화 상자 ---------- */
 function openSlot(d,p){slotNow={d,p};rSlot();$('#sDlg').showModal()}
+/* 학년마다 정해 둔 반 수 (정하지 않았으면 12반) */
+const DEF_CLS=12;
+function nCls(g){const a=K.S&&K.S.classes,n=a?Math.floor(+a[g-1]):0;return n>=1&&n<=20?n:DEF_CLS}
+function fillC(want){
+  const g=+$('#fG').value||1,n=nCls(g),el=$('#fC'),cur=+(want||el.value)||1;
+  if(el.options.length===n){el.value=String(Math.min(cur,n));return}
+  el.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}반</option>`).join('');
+  el.value=String(Math.min(cur,n));
+}
 function openForm(pre={}){
   let m={};try{m=JSON.parse(localStorage.getItem('bk-me')||'{}')}catch(e){}
   if(!$('#fWho').value&&m.who)$('#fWho').value=m.who;
-  if(m.g)$('#fG').value=m.g;if(m.c)$('#fC').value=m.c;if(!$('#fMail').value&&m.mail)$('#fMail').value=m.mail;
+  if(m.g)$('#fG').value=m.g;fillC(m.c);if(!$('#fMail').value&&m.mail)$('#fMail').value=m.mail;
   const t=today(),dd=$('#fD');dd.min=t;dd.value=pre.date||(dd.value&&dd.value>=t?dd.value:nextSchoolDay());
   fSel=new Set(pre.p?[pre.p]:[]);fSub='';fWhy='';$('#fM').value='';$('#fE').textContent='';
   paintChips();paintP();$('#fDlg').showModal();
@@ -788,6 +801,7 @@ function openNotice(d){const w=new Date().getDay();$('#nD').value=d||(w===0||w==
 function openSet(){
   const S=K.S,T=tms();
   $('#cS').value=S.school||'';$('#cN').value=S.name||'';$('#cE').textContent='';
+  $$('#cCls select').forEach(x=>{x.value=String(nCls(+x.dataset.g))});
   $('#cDlg').showModal();
 }
 /* kind: false = 확인만, true = 메모 입력, 'pin' = 비밀번호 입력 */
@@ -885,7 +899,9 @@ function fillDemo(){
 
 /* ---------- 시작 ---------- */
 $('#fG').innerHTML=[1,2,3,4,5,6].map(n=>`<option value="${n}">${n}학년</option>`).join('');
-$('#fC').innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}반</option>`).join('');
+fillC();
+$('#fG').addEventListener('change',()=>fillC());
+$('#cCls').innerHTML=[1,2,3,4,5,6].map(g=>`<label class="fr"><span>${g}학년</span><select class="fi" data-g="${g}">${Array.from({length:20},(_,i)=>`<option value="${i+1}">${i+1}반</option>`).join('')}</select></label>`).join('');
 $('#fP').innerHTML=P.map(p=>`<button type="button" class="chip" data-fp="${p}" aria-pressed="false">${p}교시<small></small></button>`).join('');
 $('#fS').innerHTML=SUBJ.map(s=>`<button type="button" class="chip" data-fs="${s}" aria-pressed="false">${s}</button>`).join('');
 $('#fY').innerHTML=WHY.map(s=>`<button type="button" class="chip" data-fy="${s}" aria-pressed="false">${s}</button>`).join('');
@@ -907,7 +923,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bm&&!document.query
 $('#fm').addEventListener('submit',async e=>{
   e.preventDefault();
   const who=$('#fWho').value.trim(),mail=$('#fMail').value.trim(),g=+$('#fG').value,c=+$('#fC').value,date=$('#fD').value,memo=$('#fM').value.trim(),E=$('#fE'),w=date?pd(date).getDay():0;
-  const err=!who?'선생님 성함을 적어 주세요':(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))?'메일 주소를 확인해 주세요':(!date||date<today()||w===0||w===6||hol(date))?'신청할 날짜를 확인해 주세요':!fSel.size?'교시를 하나 이상 골라 주세요':!fSub?'과목을 골라 주세요':!fWhy?'사유를 골라 주세요':'';
+  const err=!who?'선생님 성함을 적어 주세요':(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))?'메일 주소를 확인해 주세요':(!date||date<today()||w===0||w===6||hol(date))?'신청할 날짜를 확인해 주세요':c>nCls(g)?`${g}학년은 ${nCls(g)}반까지 있어요`:!fSel.size?'교시를 하나 이상 골라 주세요':!fSub?'과목을 골라 주세요':!fWhy?'사유를 골라 주세요':'';
   if(err){E.textContent=err;return}
   try{localStorage.setItem('bk-me',JSON.stringify({who,g,c,mail}))}catch(x){}
   let skip=0;const items=[];
@@ -935,7 +951,7 @@ $('#nC').addEventListener('click',async()=>{
 $('#toastU').addEventListener('click',async()=>{const f=undoFn;hideToast();if(!f)return;try{await f();toast('되돌렸어요')}catch(e){toast(errMsg(e),true)}});
 $('#cf').addEventListener('submit',async e=>{
   e.preventDefault();
-  const o={school:$('#cS').value.trim(),name:$('#cN').value.trim(),times:tms()};
+  const o={school:$('#cS').value.trim(),name:$('#cN').value.trim(),times:tms(),classes:[...$$('#cCls select')].map(x=>+x.value)};
   const b=$('#cf [type=submit]');b.disabled=true;
   try{await send('settings',o);$('#cDlg').close();toast('설정을 저장했어요')}catch(x){$('#cE').textContent=errMsg(x)}finally{b.disabled=false}
 });
