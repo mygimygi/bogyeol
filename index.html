@@ -101,7 +101,7 @@ h1{font-size:clamp(32px,4vw,40px);font-weight:700;letter-spacing:-.035em;line-he
       <div><span><i style="background:#c7c7cc"></i>남은 빈 시간</span><b id="sF">0</b></div>
     </div>
       <div class="acts">
-        <button class="btn pri" type="button" data-act="new" id="newB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>보결 신청하기</button>
+        <button class="btn pri" type="button" data-act="new" id="newB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="newT">보결 신청하기</span></button>
         <button class="btn tn" type="button" data-act="notice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-7A2.5 2.5 0 0 0 4 5.5v9A2.5 2.5 0 0 0 6.5 17H8"/></svg>안내문 만들기</button>
       </div>
     </div>
@@ -305,6 +305,7 @@ input[type=date].fi,input[type=time].fi{flex:none;color:var(--blue)}
 .pm{color:var(--amb);font-size:13px;margin:8px 16px 0}.pm:empty{display:none}
 .err{margin:14px 4px 0;color:var(--red);font-size:15px;font-weight:500;text-align:center}.err:empty{display:none}
 .bn{border-radius:14px;padding:12px 16px;margin-bottom:12px;font-size:15px}
+.fh{margin:0 0 14px;padding:12px 16px;border-radius:14px;background:var(--tint);color:var(--blue2);font-size:14px;line-height:1.5}.fh b{font-weight:700}
 .sf{display:flex;flex-direction:column;gap:8px;padding:12px 16px 16px}.sf:empty{display:none}
 .sf .btn{width:100%;min-height:52px;border-radius:14px;font-size:17px}
 #nT{min-height:210px}
@@ -337,16 +338,17 @@ dialog:not(.al)[open]{animation:sheet .34s cubic-bezier(.2,.8,.2,1)}
 </div></dialog>
 
 <dialog id="fDlg"><form class="dw" id="fm" novalidate>
-  <div class="nb"><button type="button" class="tb" data-act="close">취소</button><h3>보결 신청</h3><button class="tb r" id="fGo" type="submit">보내기</button></div>
+  <div class="nb"><button type="button" class="tb" data-act="close">취소</button><h3 id="fT">보결 신청</h3><button class="tb r" id="fGo" type="submit">보내기</button></div>
   <div class="db">
+    <p class="fh" id="fH" hidden>전화 등으로 부탁받은 보결을 적으면 <b>바로 확정</b>돼요. 그 반이 이미 올린 신청이 있으면 그 신청을 확정해요.</p>
     <div class="gs">
       <label class="fr"><span>성함</span><input class="fi" id="fWho" maxlength="20" autocomplete="off" placeholder="선생님 성함"></label>
       <label class="fr"><span>학년</span><select class="fi" id="fG"></select></label>
       <label class="fr"><span>반</span><select class="fi" id="fC"></select></label>
       <label class="fr"><span>날짜</span><input class="fi" type="date" id="fD"></label>
     </div>
-    <div class="gs" style="margin-top:12px"><label class="fr"><span>메일</span><input class="fi" type="email" id="fMail" maxlength="100" autocomplete="email" inputmode="email" placeholder="선택 · 결과를 받을 주소"></label></div>
-    <p class="lb" style="margin-top:7px">메일을 적으면 확정되거나 반려됐을 때 메일로 알려 드려요. 주소는 다른 선생님께 보이지 않아요.</p>
+    <div class="gs" id="fMailG" style="margin-top:12px"><label class="fr"><span>메일</span><input class="fi" type="email" id="fMail" maxlength="100" autocomplete="email" inputmode="email" placeholder="선택 · 결과를 받을 주소"></label></div>
+    <p class="lb" id="fMailN" style="margin-top:7px">메일을 적으면 확정되거나 반려됐을 때 메일로 알려 드려요. 주소는 다른 선생님께 보이지 않아요.</p>
     <p class="lb">교시 · 여러 개 고를 수 있어요</p>
     <div class="gs gp"><div class="pp" id="fP"></div></div>
     <p class="pm" id="fPm"></p>
@@ -587,7 +589,13 @@ async function send(action,data){
 }
 function demoDo(a,d){
   const R=DEMO.R;
-  if(a==='create')for(const it of d.items){const{token,mail,dev,...x}=it;R[it.id]={...x,st:'wait',note:'',at:Date.now()};demoMine.add(it.id)}
+  if(a==='create'){
+    const info={made:[],confirmed:[]};
+    for(const it of d.items){const{token,mail,dev,...x}=it;
+      if(d.direct){const same=Object.values(R).find(r=>r.date===x.date&&r.p===x.p&&r.g===x.g&&r.c===x.c&&r.st==='wait');if(same){R[same.id]={...same,st:'ok',note:''};info.confirmed.push(same.id);continue}}
+      R[it.id]={...x,st:d.direct?'ok':'wait',note:'',at:Date.now()};info.made.push(it.id);if(!d.direct)demoMine.add(it.id)}
+    render();return{ok:true,info};
+  }
   else if((a==='cancel'||a==='remove'||(a==='decide'&&d.s==='no'))&&R[d.id]){demoBin[d.id]=R[d.id];delete R[d.id]}
   else if(a==='decide'&&R[d.id])R[d.id]={...R[d.id],st:d.s,note:''};
   else if(a==='restore'&&demoBin[d.id]){R[d.id]=demoBin[d.id];delete demoBin[d.id]}
@@ -629,7 +637,7 @@ function rLive(){
 function rHead(){
   const S=K.S,t=today(),days=[0,1,2,3,4].map(i=>ymd(addD(wk,i)));
   $('#hSch').textContent=S.school||'우리 학교';
-  $('#hRole').hidden=!mgr;$('#setB').hidden=!mgr;
+  $('#hRole').hidden=!mgr;$('#setB').hidden=!mgr;$('#newT').textContent=mgr?'보결 잡기':'보결 신청하기';
   $('#inB').hidden=mgr||MODE==='demo';
   const bl=$('#bellB');bl.hidden=MODE!=='url';bl.classList.toggle('on',pushOn);bl.setAttribute('aria-pressed',pushOn);
   let askNo=false;try{askNo=localStorage.getItem('bk-pushask')==='no'}catch(e){}
@@ -650,7 +658,7 @@ function cell(d,p,i,t){
   if(ok){c+=' ok';x=`<span class="tag">확정</span><span class="t">${esc(cls(ok))} ${esc(ok.subj)}</span><span class="m">${esc(ok.who)} · ${esc(ok.why)}${w.length?` · 대기 ${w.length}`:''}</span>`}
   else if(b){c+=' blk';x=`<span class="tag">불가</span><span class="m">${esc(b.note||'보결 불가 시간')}</span>`}
   else if(w.length){c+=' wait';x=`<span class="tag">대기 ${w.length}${w.length>1?' · 겹침':''}</span><span class="t">${esc(cls(w[0]))} ${esc(w[0].subj)}</span><span class="m">${esc(w[0].who)}${w.length>1?` 외 ${w.length-1}명`:''}</span>`}
-  else if(!past)x='<span class="add">+ 신청</span>';
+  else if(!past)x=`<span class="add">${mgr?'+ 잡기':'+ 신청'}</span>`;
   if(past)c+=' past';
   return `<button type="button" class="${c}" data-d="${i}" data-act="slot" data-date="${d}" data-p="${p}"${past&&!x?' disabled':''} aria-label="${md(d)} ${p}교시">${x}</button>`;
 }
@@ -753,7 +761,7 @@ function rSlot(){
   h+=rs.length?`<div class="gl">${rs.map(r=>card(r,t)).join('')}</div>`:`<div class="empty">${fut?'아직 이 시간에 들어온 신청이 없어요.':'신청 기록이 없어요.'}</div>`;
   $('#sB').innerHTML=h;
   let f='';
-  if(fut&&!ok&&!b)f+='<button type="button" class="btn pri" data-act="apply">이 시간 신청하기</button>';
+  if(fut&&!ok&&!b)f+=`<button type="button" class="btn pri" data-act="apply">${mgr?'이 시간 보결 잡기':'이 시간 신청하기'}</button>`;
   if(mgr&&fut)f+=b?'<button type="button" class="btn" data-act="unblk">막기 풀기</button>':ok?'':'<button type="button" class="btn" data-act="blk">보결 불가로 막기</button>';
   $('#sFt').innerHTML=f;
 }
@@ -853,10 +861,19 @@ function fillC(want){
   el.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}반</option>`).join('');
   el.value=String(Math.min(cur,n));
 }
+/* 보결전담으로 로그인했으면 같은 신청서가 '보결 잡기'가 돼요. 전화로 부탁받은 보결을 적으면 바로 확정돼요. */
 function openForm(pre={}){
+  const M=mgr,dl=$('#fDlg'),was=dl.dataset.m==='1';dl.dataset.m=M?'1':'';
+  $('#fT').textContent=M?'보결 잡기':'보결 신청';$('#fGo').textContent=M?'확정':'보내기';
+  $('#fH').hidden=!M;$('#fMailG').hidden=M;$('#fMailN').hidden=M;
+  $('#fWho').placeholder=M?'부탁한 선생님 성함':'선생님 성함';
   let m={};try{m=JSON.parse(localStorage.getItem('bk-me')||'{}')}catch(e){}
-  if(!$('#fWho').value&&m.who)$('#fWho').value=m.who;
-  if(m.g)$('#fG').value=m.g;fillC(m.c);if(!$('#fMail').value&&m.mail)$('#fMail').value=m.mail;
+  if(M){$('#fWho').value='';fillC()}
+  else{
+    if(was)$('#fWho').value='';
+    if(!$('#fWho').value&&m.who)$('#fWho').value=m.who;
+    if(m.g)$('#fG').value=m.g;fillC(m.c);if(!$('#fMail').value&&m.mail)$('#fMail').value=m.mail;
+  }
   const t=today(),dd=$('#fD');dd.min=t;dd.value=pre.date||(dd.value&&dd.value>=t?dd.value:nextSchoolDay());
   fSel=new Set(pre.p?[pre.p]:[]);fSub='';fWhy='';$('#fM').value='';$('#fE').textContent='';
   paintChips();paintP();$('#fDlg').showModal();
@@ -1009,6 +1026,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bm&&!document.query
 $('#fm').addEventListener('submit',async e=>{
   e.preventDefault();
   const who=$('#fWho').value.trim(),mail=$('#fMail').value.trim(),g=+$('#fG').value,c=+$('#fC').value,date=$('#fD').value,memo=$('#fM').value.trim(),E=$('#fE'),w=date?pd(date).getDay():0;
+  if(mgr)return book(who,g,c,date,memo,E);
   const err=!who?'선생님 성함을 적어 주세요':(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))?'메일 주소를 확인해 주세요':(!date||date<today()||w===0||w===6||hol(date))?'신청할 날짜를 확인해 주세요':c>nCls(g)?`${g}학년은 ${nCls(g)}반까지 있어요`:!fSel.size?'교시를 하나 이상 골라 주세요':!fSub?'과목을 골라 주세요':!fWhy?'사유를 골라 주세요':'';
   if(err){E.textContent=err;return}
   try{localStorage.setItem('bk-me',JSON.stringify({who,g,c,mail}))}catch(x){}
@@ -1026,6 +1044,32 @@ $('#fm').addEventListener('submit',async e=>{
   const dd=pd(date);wk=addD(dd,-((dd.getDay()+6)%7));sel=(dd.getDay()+6)%7;tab='mine';tabSet=true;render();
   toast(`${items.length}개 교시 신청을 보냈어요${skip?` · 이미 신청한 ${skip}개는 뺐어요`:''}`);
 });
+/* 보결전담이 바로 잡는 보결 (전화 등으로 부탁받은 경우) */
+async function book(who,g,c,date,memo,E){
+  const w=date?pd(date).getDay():0;
+  const err=!who?'부탁한 선생님 성함을 적어 주세요':(!date||date<today()||w===0||w===6||hol(date))?'날짜를 확인해 주세요':c>nCls(g)?`${g}학년은 ${nCls(g)}반까지 있어요`:!fSel.size?'교시를 하나 이상 골라 주세요':!fSub?'과목을 골라 주세요':!fWhy?'사유를 골라 주세요':'';
+  if(err){E.textContent=err;return}
+  let skip=0;const items=[];
+  for(const p of [...fSel].sort()){
+    if(inSlot(date,p).some(r=>r.g===g&&r.c===c&&stOf(r)==='ok')){skip++;continue}
+    items.push({id:rnd(6),date,p,g,c,who,subj:fSub,why:fWhy,memo});
+  }
+  if(!items.length){E.textContent='이미 같은 반 보결로 확정된 시간이에요';return}
+  const btn=$('#fGo');btn.disabled=true;E.textContent='';
+  let r;
+  try{r=await send('create',{items,direct:1})}
+  catch(x){E.textContent=errMsg(x);btn.disabled=false;return}
+  btn.disabled=false;$('#fDlg').close();
+  const info=(r&&r.info&&Array.isArray(r.info.made))?r.info:{made:items.map(x=>x.id),confirmed:[]};
+  const dd=pd(date);wk=addD(dd,-((dd.getDay()+6)%7));sel=(dd.getDay()+6)%7;tab='ok';tabSet=true;render();
+  const n=info.made.length+info.confirmed.length,parts=[];
+  if(info.confirmed.length)parts.push(`이미 올라온 신청 ${info.confirmed.length}건은 그대로 확정`);
+  if(skip)parts.push(`이미 확정된 ${skip}개는 뺐어요`);
+  toast(`${g}-${c} ${n}개 교시 보결을 확정했어요${parts.length?' · '+parts.join(' · '):''}`,false,async()=>{
+    for(const id of info.made)await send('remove',{id});
+    for(const id of info.confirmed)await send('decide',{id,s:'wait'});
+  });
+}
 $('#nC').addEventListener('click',async()=>{
   const t=$('#nT');
   let ok=false;
