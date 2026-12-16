@@ -178,8 +178,13 @@ button.pl{border:0;background:none;text-align:left;border-radius:12px;color:inhe
 .news li{display:flex;align-items:center;gap:8px}
 .news li::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:var(--blue)}
 .news li.gone::before{background:var(--redl)}.news li.back::before{background:var(--yel)}
-@media(max-width:640px){#pushAsk{flex-wrap:wrap}#pushAsk>div{flex:1 1 calc(100% - 52px)}#pushAsk>.btn{flex:1 1 0}}
+@media(max-width:640px){#pushAsk,#instAsk{flex-wrap:wrap}#pushAsk>div,#instAsk>div{flex:1 1 calc(100% - 52px)}#pushAsk>.btn,#instAsk>.btn{flex:1 1 0}}
 </style>
+  <div class="news" id="instAsk" hidden>
+    <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.8"/><path d="M12 7.5v7M9.2 11.8 12 14.6l2.8-2.8"/></svg></i>
+    <div><b id="instT">앱으로 설치해 두세요</b><ul><li id="instD">주소를 치지 않고 홈 화면 아이콘으로 바로 열 수 있어요.</li></ul></div>
+    <button type="button" class="btn pri" data-act="inst" id="instB">설치하기</button><button type="button" class="btn" data-act="instno">괜찮아요</button>
+  </div>
   <div class="news" id="pushAsk" hidden>
     <i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></i>
     <div><b>결과를 알림으로 받아 보세요</b><ul><li>내 신청이 확정되거나 반려되면 이 기기로 바로 알려 드려요.</li></ul></div>
@@ -392,6 +397,12 @@ dialog:not(.al)[open]{animation:sheet .34s cubic-bezier(.2,.8,.2,1)}
   <div class="sf" id="pF"></div>
 </div></dialog>
 
+<dialog id="iDlg"><div class="dw">
+  <div class="nb"><span></span><h3>앱 설치</h3><button type="button" class="tb r" data-act="close">닫기</button></div>
+  <div class="db" id="iB"></div>
+  <div class="sf" id="iF"></div>
+</div></dialog>
+
 <dialog id="aDlg" class="al">
   <div class="ab"><h3 id="aT"></h3><p id="aM"></p><textarea class="ai" id="aI" maxlength="200" aria-label="메모"></textarea><input class="ai" id="aP" type="password" inputmode="numeric" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호"></div>
   <div class="abt"><button type="button" id="aNo">취소</button><button type="button" id="aOk">확인</button></div>
@@ -443,6 +454,56 @@ const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='M
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const canPush=MODE==='url'&&window.isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 let pushOn=false,installEvt=null;
+/* 앱 설치: 어떤 브라우저에서 열었는지에 따라 버튼이 하는 일이 달라요 */
+const UA=navigator.userAgent;
+const ENV=/KAKAOTALK/i.test(UA)?'kakao':/NAVER\(inapp|Line\/|Instagram|FBAN|FBAV|DaumApps|BAND\/|everytime/i.test(UA)||(/Android/.test(UA)&&/; wv\)/.test(UA))?'inapp'
+  :isIOS?(/CriOS/.test(UA)?'ioschrome':/FxiOS|EdgiOS/.test(UA)?'iosother':'ios')
+  :/SamsungBrowser/.test(UA)?'samsung':/Android/.test(UA)?(/Firefox/.test(UA)?'other':'android')
+  :/Edg\//.test(UA)?'edge':/Firefox/.test(UA)?'other':/Chrome|Chromium/.test(UA)?'chrome':/Macintosh/.test(UA)&&/Safari/.test(UA)?'macsafari':'other';
+const inApp=ENV==='kakao'||ENV==='inapp',onPhone=isIOS||/Android/.test(UA);
+let instNo=false,instDone=false;try{instNo=localStorage.getItem('bk-instask')==='no';instDone=localStorage.getItem('bk-installed')==='1'}catch(e){}
+if(standalone){instDone=true;try{localStorage.setItem('bk-installed','1')}catch(e){}}
+function markInstalled(){instDone=true;try{localStorage.setItem('bk-installed','1')}catch(e){}}
+function rInst(){
+  const show=MODE!=='demo'&&K===LIVE&&!standalone&&!instNo&&!instDone;
+  $('#instAsk').hidden=!show;if(!show)return false;
+  $('#instT').textContent=inApp?'브라우저에서 열면 앱으로 설치할 수 있어요':'앱으로 설치해 두세요';
+  $('#instD').textContent=inApp?`메신저 안에서는 설치가 안 돼요. ${isIOS?'사파리로':'크롬으로'} 열어 주세요.`:`주소를 치지 않고 ${onPhone?'홈 화면':'바탕화면'} 아이콘으로 바로 열 수 있어요.`;
+  $('#instB').textContent=ENV==='kakao'?(isIOS?'사파리로 열기':'크롬으로 열기'):inApp?(isIOS?'여는 방법':'크롬으로 열기'):'설치하기';
+  return true;
+}
+const STEPS={
+  ios:['아래쪽 가운데의 공유 버튼(네모에 위쪽 화살표)을 눌러요. 아이패드는 위쪽 오른쪽에 있어요.',"목록을 위로 올려 '홈 화면에 추가'를 눌러요.","오른쪽 위 '추가'를 누르면 홈 화면에 아이콘이 생겨요."],
+  ioschrome:['주소창 오른쪽의 공유 버튼(네모에 위쪽 화살표)을 눌러요.',"'홈 화면에 추가'를 눌러요.","'추가'를 누르면 홈 화면에 아이콘이 생겨요."],
+  iosother:["아래 '주소 복사'를 눌러요.",'사파리를 열고 주소창에 붙여 넣어 열어요.',"사파리에서 다시 '설치하기'를 눌러요."],
+  inappios:['화면 위나 아래의 ⋯ 또는 공유 버튼을 눌러요.',"'Safari로 열기' 또는 '다른 브라우저로 열기'를 눌러요.","사파리에서 다시 '설치하기'를 눌러요."],
+  samsung:['주소창 오른쪽에 설치 아이콘이 보이면 눌러요.',"아이콘이 없으면 아래쪽 메뉴(≡) → '페이지 추가' → '홈 화면'을 눌러요.","'추가'를 누르면 홈 화면에 아이콘이 생겨요."],
+  android:['오른쪽 위 ⋮ 를 눌러요.',"'앱 설치' 또는 '홈 화면에 추가'를 눌러요.","'설치'를 누르면 홈 화면과 앱스 화면에 아이콘이 생겨요."],
+  chrome:['주소창 오른쪽 끝의 설치 아이콘(모니터에 아래 화살표)을 눌러요.',"'설치'를 누르면 바탕화면과 시작 메뉴에 아이콘이 생겨요.","아이콘이 안 보이면 오른쪽 위 ⋮ 메뉴에서 '설치'가 들어간 항목을 눌러요."],
+  edge:['주소창 오른쪽의 앱 설치 아이콘을 눌러요.',"아이콘이 안 보이면 오른쪽 위 ⋯ → '앱' → '이 사이트를 앱으로 설치'를 눌러요.","'설치'를 누르면 바탕화면과 시작 메뉴에 아이콘이 생겨요."],
+  macsafari:["위쪽 메뉴에서 '파일'을 눌러요.","'Dock에 추가'를 눌러요.","'추가'를 누르면 Dock에 아이콘이 생겨요."],
+  other:['이 브라우저에서는 설치가 어려울 수 있어요.','컴퓨터는 크롬이나 엣지, 휴대폰은 크롬·삼성 인터넷·사파리로 열어 주세요.',"그 브라우저에서 다시 '설치하기'를 눌러요."]
+};
+function openInstGuide(){
+  const k=inApp?'inappios':ENV,copy=inApp||ENV==='iosother'||ENV==='other';
+  $('#iB').innerHTML=`<div class="pv"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><h4>보결 신청</h4><p>${onPhone?'홈 화면':'바탕화면'}에 아이콘을 만들어 두면 주소를 치지 않고 앱처럼 바로 열려요.</p></div><ol class="st2">${(STEPS[k]||STEPS.other).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+  $('#iF').innerHTML=copy?'<button type="button" class="btn pri" data-act="instcopy">주소 복사</button>':'<button type="button" class="btn pri" data-act="close">알겠어요</button>';
+  $('#iDlg').showModal();
+}
+async function doInstall(){
+  const url=location.origin+location.pathname;
+  // 메신저 밖 브라우저로 열어 보고, 1.5초 안에 안 넘어가면 여는 방법을 보여 줘요
+  const away=u=>{location.href=u;setTimeout(()=>{if(document.visibilityState==='visible')openInstGuide()},1500)};
+  if(ENV==='kakao')return away('kakaotalk://web/openExternal?url='+encodeURIComponent(url));
+  if(ENV==='inapp'&&!isIOS)return away(`intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`);
+  if(installEvt&&!inApp){
+    const ev=installEvt;installEvt=null;let ch=null;
+    try{ev.prompt();ch=await ev.userChoice}catch(e){}
+    if(ch&&ch.outcome==='accepted'){markInstalled();toast(`설치했어요. ${onPhone?'홈 화면':'바탕화면'}의 '보결 신청' 아이콘으로 열어 보세요`)}
+    return rHead();
+  }
+  openInstGuide();
+}
 const devId=()=>{let v='';try{v=localStorage.getItem('bk-dev')||''}catch(e){}if(!/^[a-f0-9]{32}$/.test(v)){v=rnd(16);try{localStorage.setItem('bk-dev',v)}catch(e){}}return v};
 const b64uBytes=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))}; /* 보결 불가 고르기: 'YYYY-MM-DD_교시' → 'add'(막기) | 'del'(풀기) */
 try{tok=JSON.parse(localStorage.getItem('bk-tok')||'{}')||{}}catch(e){}
@@ -565,7 +626,8 @@ function rHead(){
   $('#inB').hidden=mgr||MODE==='demo';
   const bl=$('#bellB');bl.hidden=MODE!=='url';bl.classList.toggle('on',pushOn);bl.setAttribute('aria-pressed',pushOn);
   let askNo=false;try{askNo=localStorage.getItem('bk-pushask')==='no'}catch(e){}
-  $('#pushAsk').hidden=!(MODE==='url'&&K===LIVE&&!pushOn&&!askNo&&Object.keys(tok).length);
+  const instShown=rInst();
+  $('#pushAsk').hidden=instShown||!(MODE==='url'&&K===LIVE&&!pushOn&&!askNo&&Object.keys(tok).length);
 $('#outB').hidden=!(K===LIVE&&pin);
   $('#demo').hidden=K!==DEMO;$('#demoB').hidden=MODE==='demo';
   $('#demoT').textContent=MODE==='demo'&&ON_GITHUB?'아직 구글 시트와 연결되지 않아 예시 화면으로 열렸어요. config.js에 Apps Script 웹 앱 주소를 넣으면 선생님들과 함께 쓸 수 있어요.':MODE==='demo'?'미리보기 화면이에요. 보이는 신청은 예시이고 저장되지 않아요. 구글 시트에 연결해 배포하면 선생님들과 함께 쓸 수 있어요.':'예시 화면이에요. 여기서 바꾼 내용은 저장되지 않고 다른 선생님께 보이지 않아요.';
@@ -851,6 +913,9 @@ async function act(el){
   if(a==='pushon')return run(el,enablePush,'알림을 켰어요. 결과가 나오면 이 기기로 알려 드려요');
   if(a==='pushoff')return run(el,disablePush,'이 기기 알림을 껐어요');
   if(a==='pushno'){try{localStorage.setItem('bk-pushask','no')}catch(e){}return rHead()}
+  if(a==='inst')return doInstall();
+  if(a==='instno'){instNo=true;try{localStorage.setItem('bk-instask','no')}catch(e){}return rHead()}
+  if(a==='instcopy'){const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);toast('주소를 복사했어요. 브라우저 주소창에 붙여 넣어 주세요')}catch(e){toast(u)}return}
   if(a==='install'&&installEvt){const ev=installEvt;installEvt=null;ev.prompt();try{await ev.userChoice}catch(e){}return rPush()}
   if(a==='bmcancel')return exitBM();
   if(a==='bmsave')return saveBM(el);
@@ -965,7 +1030,8 @@ if(MODE==='url'&&'serviceWorker' in navigator&&window.isSecureContext){
   }).catch(()=>{});
   navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='refresh')load()});
 }
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rPush()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;rPush();rHead()});
+addEventListener('appinstalled',()=>{markInstalled();rHead()});
 
 if(MODE==='demo'){fillDemo();render()}
 else{
