@@ -352,9 +352,9 @@ dialog:not(.al)[open]{animation:sheet .34s cubic-bezier(.2,.8,.2,1)}
     <p class="lb">교시 · 여러 개 고를 수 있어요</p>
     <div class="gs gp"><div class="pp" id="fP"></div></div>
     <p class="pm" id="fPm"></p>
-    <p class="lb">과목</p>
+    <p class="lb" id="fSL">과목</p>
     <div class="gs gp"><div class="chips" id="fS"></div></div>
-    <p class="lb">사유</p>
+    <p class="lb" id="fYL">사유</p>
     <div class="gs gp"><div class="chips" id="fY"></div></div>
     <p class="lb">수업 안내</p>
     <div class="gs"><textarea class="ta" id="fM" maxlength="600" placeholder="교과서 쪽수, 활동 내용, 준비물, 학생 유의사항 등"></textarea></div>
@@ -655,9 +655,9 @@ function cell(d,p,i,t){
   if(hol(d))return holCell(d,p,i,t);
   const past=d<t,b=blk(d,p),rs=inSlot(d,p),ok=rs.find(r=>stOf(r)==='ok'),w=rs.filter(r=>stOf(r)==='wait');
   let c='c',x='';
-  if(ok){c+=' ok';x=`<span class="tag">확정</span><span class="t">${esc(cls(ok))} ${esc(ok.subj)}</span><span class="m">${esc(ok.who)} · ${esc(ok.why)}${w.length?` · 대기 ${w.length}`:''}</span>`}
+  if(ok){c+=' ok';x=`<span class="tag">확정</span><span class="t">${esc(cls(ok))}${ok.subj?' '+esc(ok.subj):''}</span><span class="m">${esc(ok.who)}${ok.why?' · '+esc(ok.why):''}${w.length?` · 대기 ${w.length}`:''}</span>`}
   else if(b){c+=' blk';x=`<span class="tag">불가</span><span class="m">${esc(b.note||'보결 불가 시간')}</span>`}
-  else if(w.length){c+=' wait';x=`<span class="tag">대기 ${w.length}${w.length>1?' · 겹침':''}</span><span class="t">${esc(cls(w[0]))} ${esc(w[0].subj)}</span><span class="m">${esc(w[0].who)}${w.length>1?` 외 ${w.length-1}명`:''}</span>`}
+  else if(w.length){c+=' wait';x=`<span class="tag">대기 ${w.length}${w.length>1?' · 겹침':''}</span><span class="t">${esc(cls(w[0]))}${w[0].subj?' '+esc(w[0].subj):''}</span><span class="m">${esc(w[0].who)}${w.length>1?` 외 ${w.length-1}명`:''}</span>`}
   else if(!past)x=`<span class="add">${mgr?'+ 잡기':'+ 신청'}</span>`;
   if(past)c+=' past';
   return `<button type="button" class="${c}" data-d="${i}" data-act="slot" data-date="${d}" data-p="${p}"${past&&!x?' disabled':''} aria-label="${md(d)} ${p}교시">${x}</button>`;
@@ -670,7 +670,7 @@ function cellBM(d,p,i,t){
   if(hol(d))return holCell(d,p,i,t);
   const k=`${d}_${p}`,past=d<t,b=blk(d,p),rs=inSlot(d,p),ok=rs.find(r=>stOf(r)==='ok'),w=rs.filter(r=>stOf(r)==='wait').length,m=pick.get(k);
   let c='c',x='';
-  if(ok){c+=' ok';x=`<span class="tag">확정</span><span class="t">${esc(cls(ok))} ${esc(ok.subj)}</span><span class="m">막을 수 없어요</span>`}
+  if(ok){c+=' ok';x=`<span class="tag">확정</span><span class="t">${esc(cls(ok))}${ok.subj?' '+esc(ok.subj):''}</span><span class="m">막을 수 없어요</span>`}
   else if(m==='add'){c+=' blk pk';x=`<span class="tag">불가로 고름</span>${w?`<span class="m">대기 ${w}건 있음</span>`:''}`}
   else if(m==='del'){c+=' un';x=`<span class="tag">풀기</span><span class="m">${esc((b&&b.note)||'보결 불가 시간')}</span>`}
   else if(b){c+=' blk';x=`<span class="tag">불가</span><span class="m">${esc(b.note||'보결 불가 시간')}</span>`}
@@ -737,7 +737,7 @@ function card(r,t){
     if(!fut)a+=`<button type="button" class="btn dg" data-act="rm" data-id="${id}">삭제</button>`;
   }
   if(isMine(r)&&fut&&(s==='wait'||s==='ok'))a+=`<button type="button" class="btn dg" data-act="cx" data-id="${id}">신청 취소</button>`;
-  return `<article class="row ${s}"><div class="pb">${esc(r.p)}<small>교시</small></div><div class="rb"><div class="rt"><b>${esc(r.g)}학년 ${esc(r.c)}반 · ${esc(r.subj)}</b><span class="st ${s}">${ST[s]}</span></div><div class="rs">${esc(r.who)} 선생님 · ${esc(r.why)}</div>${r.memo?`<div class="memo">${esc(r.memo)}</div>`:''}${r.note?`<div class="note">보결전담 메모 · ${esc(r.note)}</div>`:''}${warn?`<div class="warn">${esc(warn)}</div>`:''}${a?`<div class="ca">${a}</div>`:''}</div></article>`;
+  return `<article class="row ${s}"><div class="pb">${esc(r.p)}<small>교시</small></div><div class="rb"><div class="rt"><b>${esc(r.g)}학년 ${esc(r.c)}반${r.subj?' · '+esc(r.subj):''}</b><span class="st ${s}">${ST[s]}</span></div><div class="rs">${esc(r.who)} 선생님${r.why?' · '+esc(r.why):''}</div>${r.memo?`<div class="memo">${esc(r.memo)}</div>`:''}${r.note?`<div class="note">보결전담 메모 · ${esc(r.note)}</div>`:''}${warn?`<div class="warn">${esc(warn)}</div>`:''}${a?`<div class="ca">${a}</div>`:''}</div></article>`;
 }
 
 function rList(){
@@ -867,6 +867,7 @@ function openForm(pre={}){
   $('#fT').textContent=M?'보결 잡기':'보결 신청';$('#fGo').textContent=M?'확정':'보내기';
   $('#fH').hidden=!M;$('#fMailG').hidden=M;$('#fMailN').hidden=M;
   $('#fWho').placeholder=M?'부탁한 선생님 성함':'선생님 성함';
+  $('#fSL').textContent=M?'과목 · 몰라도 돼요':'과목';$('#fYL').textContent=M?'사유 · 몰라도 돼요':'사유';
   let m={};try{m=JSON.parse(localStorage.getItem('bk-me')||'{}')}catch(e){}
   if(M){$('#fWho').value='';fillC()}
   else{
@@ -1047,7 +1048,7 @@ $('#fm').addEventListener('submit',async e=>{
 /* 보결전담이 바로 잡는 보결 (전화 등으로 부탁받은 경우) */
 async function book(who,g,c,date,memo,E){
   const w=date?pd(date).getDay():0;
-  const err=!who?'부탁한 선생님 성함을 적어 주세요':(!date||date<today()||w===0||w===6||hol(date))?'날짜를 확인해 주세요':c>nCls(g)?`${g}학년은 ${nCls(g)}반까지 있어요`:!fSel.size?'교시를 하나 이상 골라 주세요':!fSub?'과목을 골라 주세요':!fWhy?'사유를 골라 주세요':'';
+  const err=!who?'부탁한 선생님 성함을 적어 주세요':(!date||date<today()||w===0||w===6||hol(date))?'날짜를 확인해 주세요':c>nCls(g)?`${g}학년은 ${nCls(g)}반까지 있어요`:!fSel.size?'교시를 하나 이상 골라 주세요':'';
   if(err){E.textContent=err;return}
   let skip=0;const items=[];
   for(const p of [...fSel].sort()){
