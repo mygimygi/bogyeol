@@ -278,6 +278,9 @@ dialog[open]{animation:pop .3s cubic-bezier(.2,.8,.2,1)}
 @media(hover:hover){.tb:hover:not(:disabled){background:var(--tint)}}.tb.r{justify-self:end;font-weight:600}.tb:disabled{color:#b8b8bd}
 .db{padding:16px;overflow:auto;display:flex;flex-direction:column}.db>*{flex:none}
 .lb{font-size:13px;color:var(--mut);margin:20px 16px 7px}
+.ptab{display:grid;grid-template-columns:58px repeat(5,minmax(0,1fr));gap:6px;align-items:center;padding:10px 12px}
+.ptab b{font-size:13px;font-weight:600;color:var(--mut);text-align:center}.ptab span{font-size:15px}
+.ptab select{appearance:none;-webkit-appearance:none;border:0;border-radius:10px;background:var(--fill2);height:38px;width:100%;text-align:center;text-align-last:center;font-size:16px;font-weight:600;color:var(--blue);cursor:pointer}
 .cls{display:grid;grid-template-columns:1fr 1fr}.cls .fr:nth-child(2)::before{display:none}.cls .fr:nth-child(odd){box-shadow:inset -1px 0 0 var(--sep)}
 .gs{background:var(--card);border-radius:14px;overflow:hidden}
 .gp{padding:12px}
@@ -375,6 +378,9 @@ dialog:not(.al)[open]{animation:sheet .34s cubic-bezier(.2,.8,.2,1)}
     <p class="lb">학년별 반 수</p>
     <div class="gs cls" id="cCls"></div>
     <p class="lb">신청서의 ‘반’에서는 학년마다 여기 정한 반까지만 고를 수 있어요.</p>
+    <p class="lb">학년별 요일 수업 교시 수</p>
+    <div class="gs ptab" id="cPer"></div>
+    <p class="lb">보결 안내문에서 그날 수업을 모두 보결전담 선생님이 맡으면 ‘2학년 3반 보결(성함)’, 일부만 맡으면 ‘2학년 3반 보결(1~4교시 성함)’으로 써요.</p>
     <p class="lb">바꾼 내용은 모든 선생님 화면에 함께 적용돼요. 보결전담 비밀번호는 구글 시트의 ‘설정’ 탭에서 바꿀 수 있어요.</p>
     <p class="err" id="cE" role="alert"></p>
   </div>
@@ -586,7 +592,7 @@ function demoDo(a,d){
   else if(a==='restore'&&demoBin[d.id]){R[d.id]=demoBin[d.id];delete demoBin[d.id]}
   else if(a==='block')DEMO.B[`${d.date}_${d.p}`]={date:d.date,p:d.p,note:d.note||''};
   else if(a==='unblock')delete DEMO.B[`${d.date}_${d.p}`];
-  else if(a==='settings')DEMO.S={...DEMO.S,school:d.school,name:d.name,times:d.times,classes:d.classes||DEMO.S.classes};
+  else if(a==='settings')DEMO.S={...DEMO.S,school:d.school,name:d.name,times:d.times,classes:d.classes||DEMO.S.classes,periods:d.periods||DEMO.S.periods};
   else if(a==='blockMany'){
     const added=[],removed=[];let skipped=0;
     for(const x of d.del||[]){const k=`${x.date}_${x.p}`;if(DEMO.B[k]){removed.push({...DEMO.B[k]});delete DEMO.B[k]}}
@@ -837,6 +843,8 @@ function render(){rBoot();role();if(bm&&!mgr){bm=false;pick.clear()}rHead();rLiv
 function openSlot(d,p){slotNow={d,p};rSlot();$('#sDlg').showModal()}
 /* 학년마다 정해 둔 반 수 (정하지 않았으면 12반) */
 const DEF_CLS=12;
+const DEF_PER=[6,6,6,6,6];
+function nPer(g,w){const a=K.S&&K.S.periods,r=a&&a[g-1],n=r?Math.floor(+r[w]):0;return n>=1&&n<=6?n:DEF_PER[w]}
 function nCls(g){const a=K.S&&K.S.classes,n=a?Math.floor(+a[g-1]):0;return n>=1&&n<=20?n:DEF_CLS}
 function fillC(want){
   const g=+$('#fG').value||1,n=nCls(g),el=$('#fC'),cur=+(want||el.value)||1;
@@ -856,7 +864,17 @@ function openForm(pre={}){
 function notice(d){
   const L=Object.values(K.R).filter(r=>r.date===d&&stOf(r)==='ok').sort(byDP),S=K.S,head=`[${md(d)} 보결 안내]`;
   if(!L.length)return hol(d)?`${head}\n${hol(d)}(으)로 수업이 없는 날입니다.`:`${head}\n확정된 보결 수업이 없습니다.`;
-  return `${head}\n`+L.map(r=>`· ${r.p}교시 ${r.g}학년 ${r.c}반 ${r.subj} — ${r.who} 선생님(${r.why})`).join('\n')+`\n\n보결: ${S.name?S.name+' 선생님':'보결전담 선생님'}`;
+  // 반마다 묶어서: 그날 수업을 모두 맡으면 '2학년 3반 보결(성함)', 일부면 '2학년 3반 보결(1~4교시 성함)'
+  const w=pd(d).getDay()-1,name=(S.name||'').trim(),by=new Map();
+  for(const r of L){const k=r.g*100+r.c;if(!by.has(k))by.set(k,{g:r.g,c:r.c,ps:new Set()});by.get(k).ps.add(r.p)}
+  const lines=[...by.values()].sort((a,b)=>a.g-b.g||a.c-b.c).map(x=>{
+    const ps=[...x.ps].sort((a,b)=>a-b),n=nPer(x.g,w),all=Array.from({length:n},(_,i)=>i+1).every(p=>x.ps.has(p));
+    const rg=[];for(const p of ps){const last=rg[rg.length-1];if(last&&p===last[1]+1)last[1]=p;else rg.push([p,p])}
+    const when=rg.map(([a,b])=>a===b?`${a}`:`${a}~${b}`).join('·')+'교시';
+    const inner=all?name:[when,name].filter(Boolean).join(' ');
+    return `· ${x.g}학년 ${x.c}반 보결${inner?`(${inner})`:''}`;
+  });
+  return `${head}\n`+lines.join('\n');
 }
 function rNotice(){const d=$('#nD').value;$('#nT').value=d?notice(d):''}
 function openNotice(d){const w=new Date().getDay();$('#nD').value=d||(w===0||w===6?nextSchoolDay():today());rNotice();$('#nDlg').showModal()}
@@ -864,6 +882,7 @@ function openSet(){
   const S=K.S,T=tms();
   $('#cS').value=S.school||'';$('#cN').value=S.name||'';$('#cE').textContent='';
   $$('#cCls select').forEach(x=>{x.value=String(nCls(+x.dataset.g))});
+  $$('#cPer select').forEach(x=>{x.value=String(nPer(+x.dataset.g,+x.dataset.w))});
   $('#cDlg').showModal();
 }
 /* kind: false = 확인만, true = 메모 입력, 'pin' = 비밀번호 입력 */
@@ -966,6 +985,7 @@ function fillDemo(){
 $('#fG').innerHTML=[1,2,3,4,5,6].map(n=>`<option value="${n}">${n}학년</option>`).join('');
 fillC();
 $('#fG').addEventListener('change',()=>fillC());
+$('#cPer').innerHTML='<span></span>'+'월화수목금'.split('').map(d=>`<b>${d}</b>`).join('')+[1,2,3,4,5,6].map(g=>`<span>${g}학년</span>`+[0,1,2,3,4].map(i=>`<select data-g="${g}" data-w="${i}" aria-label="${g}학년 ${'월화수목금'[i]}요일 교시 수">${[1,2,3,4,5,6].map(n=>`<option value="${n}">${n}</option>`).join('')}</select>`).join('')).join('');
 $('#cCls').innerHTML=[1,2,3,4,5,6].map(g=>`<label class="fr"><span>${g}학년</span><select class="fi" data-g="${g}">${Array.from({length:20},(_,i)=>`<option value="${i+1}">${i+1}반</option>`).join('')}</select></label>`).join('');
 $('#fP').innerHTML=P.map(p=>`<button type="button" class="chip" data-fp="${p}" aria-pressed="false">${p}교시<small></small></button>`).join('');
 $('#fS').innerHTML=SUBJ.map(s=>`<button type="button" class="chip" data-fs="${s}" aria-pressed="false">${s}</button>`).join('');
@@ -1016,7 +1036,7 @@ $('#nC').addEventListener('click',async()=>{
 $('#toastU').addEventListener('click',async()=>{const f=undoFn;hideToast();if(!f)return;try{await f();toast('되돌렸어요')}catch(e){toast(errMsg(e),true)}});
 $('#cf').addEventListener('submit',async e=>{
   e.preventDefault();
-  const o={school:$('#cS').value.trim(),name:$('#cN').value.trim(),times:tms(),classes:[...$$('#cCls select')].map(x=>+x.value)};
+  const o={school:$('#cS').value.trim(),name:$('#cN').value.trim(),times:tms(),classes:[...$$('#cCls select')].map(x=>+x.value),periods:[1,2,3,4,5,6].map(g=>[0,1,2,3,4].map(w=>+$(`#cPer select[data-g="${g}"][data-w="${w}"]`).value))};
   const b=$('#cf [type=submit]');b.disabled=true;
   try{await send('settings',o);$('#cDlg').close();toast('설정을 저장했어요')}catch(x){$('#cE').textContent=errMsg(x)}finally{b.disabled=false}
 });
