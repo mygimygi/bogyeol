@@ -17,7 +17,7 @@
 :root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mut:#6e6e73;--sep:rgba(60,60,67,.14);--fill:rgba(118,118,128,.12);--fill2:#f5f5f7;--blue:#0071e3;--blue2:#0062c4;--tint:rgba(0,113,227,.1);--yel:#ffcc00;--yelbg:#fff3bf;--yelt:#4d3800;--amb:#9a6f00;--red:#d70015;--redl:#ff3b30;--redbg:#fff1f0;--sh:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06)}
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html{scroll-padding-top:80px}
+html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.01em;overflow-x:clip;word-break:keep-all;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:disabled{cursor:not-allowed}
 :focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:2px}
@@ -43,7 +43,13 @@ button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}b
 .nr{display:flex;align-items:center;gap:8px}
 .role{font-size:13px;font-weight:600;color:var(--blue);background:var(--tint);padding:5px 11px;border-radius:999px;white-space:nowrap}
 .demo{margin-top:8px;background:var(--tint);color:#00458a;border-radius:16px;padding:12px 12px 12px 18px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:15px;font-weight:500}
-.hero{padding-block:14px 18px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.hero{padding-block:calc(20px + env(safe-area-inset-top)) 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meta tools" "title side" "sub side";gap:8px 28px;align-items:end}
+.hero>.sch{grid-area:meta;align-self:center}
+.hero>.nr{grid-area:tools;justify-self:end;align-self:center}
+.ttl{grid-area:title;display:flex;align-items:center;gap:12px}.ttl h1{margin:0}
+.appi{flex:none;width:44px;height:44px;border-radius:12px;background:linear-gradient(180deg,#3b95ff,#0062c4);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,60,140,.3)}
+.hero>.sub{grid-area:sub;align-self:start}
+.hero>.hr{grid-area:side}
 .sch{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;font-size:15px;color:var(--mut);font-weight:500}
 .live{display:inline-flex;gap:6px;align-items:center;background:none;border:0;padding:0;min-height:32px;color:var(--mut);font-size:14px}
 .live i{width:7px;height:7px;border-radius:50%;background:#c7c7cc}.live.ok i{background:var(--blue)}.live.bad{color:var(--amb)}.live.bad i{background:var(--yel)}
@@ -58,10 +64,12 @@ h1{font-size:clamp(32px,4vw,40px);font-weight:700;letter-spacing:-.035em;line-he
 .wid span i{width:8px;height:8px;border-radius:50%;flex:none}
 .wid b{display:block;font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin-top:4px}
 #sOk{color:var(--blue)}#sW{color:var(--amb)}
-@media(max-width:860px){.hr{width:100%;flex-wrap:wrap}.wid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.acts{flex-direction:row;flex-wrap:wrap}}
+@media(max-width:860px){.hero{grid-template-areas:"meta tools" "title title" "sub sub" "side side"}.hero>.hr{margin-top:8px}.hr{width:100%;flex-wrap:wrap}.wid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.acts{flex-direction:row;flex-wrap:wrap}}
 @media(max-width:560px){.role{display:none}.wid b{font-size:26px}}
+@media(max-width:640px){.hero{grid-template-areas:"title tools" "meta meta" "sub sub" "side side";gap:8px 10px;padding-top:calc(14px + env(safe-area-inset-top))}.appi{width:38px;height:38px;border-radius:11px}.appi svg{width:21px;height:21px}.ttl{gap:10px}.hero>.nr{gap:6px}.hero>.nr .ib{width:40px;height:40px}.hero>.nr .btn{min-height:40px;padding:0 14px;font-size:15px}}
+@media(max-width:400px){h1{font-size:27px}.appi{width:34px;height:34px;border-radius:10px}.appi svg{width:19px;height:19px}.hero>.nr .ib{width:36px;height:36px}.hero>.nr .btn{min-height:36px;padding:0 12px;font-size:14px}}
 /* 처음 불러오는 동안: 지난번 화면을 흐리게 보여 주고 누를 수 없게 */
-#bootMsg{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 12px;border-radius:999px;background:rgba(255,255,255,.97);box-shadow:0 8px 28px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;max-width:calc(100vw - 24px)}
+#bootMsg{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 12px;border-radius:999px;background:rgba(255,255,255,.97);box-shadow:0 8px 28px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.06);font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;max-width:calc(100vw - 24px)}
 #bootMsg i{flex:none;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(0,113,227,.2);border-top-color:var(--blue);animation:bootspin .8s linear infinite}
 #bootMsg span{overflow:hidden;text-overflow:ellipsis}
 @keyframes bootspin{to{transform:rotate(360deg)}}
@@ -69,25 +77,21 @@ h1{font-size:clamp(32px,4vw,40px);font-weight:700;letter-spacing:-.035em;line-he
 @media(prefers-reduced-motion:reduce){#bootMsg i{animation-duration:2.4s}}
 </style>
 <div id="bootMsg" role="status" aria-live="polite" hidden><i></i><span>최신 신청 현황을 불러오는 중이에요</span></div>
-<nav class="nav" id="nav"><div class="w">
-  <div class="app"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><span>보결 신청</span></div>
-  <div class="nr">
-    <span class="role" id="hRole" hidden>보결전담 화면</span>
-    <button class="ib" type="button" data-act="bell" id="bellB" aria-label="알림 설정" title="알림" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
-    <button class="btn tn" type="button" data-act="login" id="inB">보결전담 로그인</button>
-    <button class="ib" type="button" data-act="set" id="setB" aria-label="설정" title="설정" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-    <button class="btn" type="button" data-act="logout" id="outB" hidden>로그아웃</button>
-  </div>
-</div></nav>
+
 
 <div class="w">
   <div class="demo" id="demo" hidden><span id="demoT"></span><button type="button" class="btn pri" data-act="live" id="demoB">실제 화면으로</button></div>
   <header class="hero">
-    <div>
-      <div class="sch"><span id="hSch">우리 학교</span><button type="button" class="live" id="live" data-act="reload" title="지금 새로고침"><i></i><span>불러오는 중…</span></button><button type="button" class="lk" data-act="demo" id="demoGo" hidden>예시로 둘러보기</button></div>
-      <h1>보결 신청</h1>
-      <p class="sub" id="hSub">수업을 비우게 되는 시간을 골라 보결전담 선생님께 신청하세요. 확정되면 시간표에 파란색으로 표시돼요.</p>
+    <div class="sch"><span id="hSch">우리 학교</span><button type="button" class="live" id="live" data-act="reload" title="지금 새로고침"><i></i><span>불러오는 중…</span></button></div>
+    <div class="nr">
+      <span class="role" id="hRole" hidden>보결전담 화면</span>
+      <button class="ib" type="button" data-act="bell" id="bellB" aria-label="알림 설정" title="알림" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button>
+      <button class="btn tn" type="button" data-act="login" id="inB">보결전담 로그인</button>
+      <button class="ib" type="button" data-act="set" id="setB" aria-label="설정" title="설정" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="btn" type="button" data-act="logout" id="outB" hidden>로그아웃</button>
     </div>
+    <div class="ttl"><i class="appi" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></i><h1>보결 신청</h1></div>
+    <p class="sub" id="hSub">수업을 비우게 되는 시간을 골라 보결전담 선생님께 신청하세요. 확정되면 시간표에 파란색으로 표시돼요.</p>
     <div class="hr">
     <div class="wid">
       <div><span><i style="background:var(--blue)"></i>이 주 확정</span><b id="sOk">0</b></div>
@@ -153,7 +157,7 @@ button.pl{border:0;background:none;text-align:left;border-radius:12px;color:inhe
 </style>
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:20px;align-items:start;margin-bottom:56px}
-.lp{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:sticky;top:72px;max-height:calc(100dvh - 88px);display:flex;flex-direction:column;overflow:hidden}
+.lp{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:sticky;top:16px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden}
 .lph{padding:18px 16px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--sep)}
 .lph h2{font-size:22px}
 .lph .seg button{flex:1;padding:0 8px}
@@ -559,7 +563,7 @@ function rHead(){
   let askNo=false;try{askNo=localStorage.getItem('bk-pushask')==='no'}catch(e){}
   $('#pushAsk').hidden=!(MODE==='url'&&K===LIVE&&!pushOn&&!askNo&&Object.keys(tok).length);
 $('#outB').hidden=!(K===LIVE&&pin);
-  $('#demo').hidden=K!==DEMO;$('#demoB').hidden=MODE==='demo';$('#demoGo').hidden=!(MODE!=='demo'&&K===LIVE);
+  $('#demo').hidden=K!==DEMO;$('#demoB').hidden=MODE==='demo';
   $('#demoT').textContent=MODE==='demo'&&ON_GITHUB?'아직 구글 시트와 연결되지 않아 예시 화면으로 열렸어요. config.js에 Apps Script 웹 앱 주소를 넣으면 선생님들과 함께 쓸 수 있어요.':MODE==='demo'?'미리보기 화면이에요. 보이는 신청은 예시이고 저장되지 않아요. 구글 시트에 연결해 배포하면 선생님들과 함께 쓸 수 있어요.':'예시 화면이에요. 여기서 바꾼 내용은 저장되지 않고 다른 선생님께 보이지 않아요.';
   let ok=0,w=0,f=0;
   for(const d of days)for(const p of P){const rs=inSlot(d,p),o=rs.some(r=>stOf(r)==='ok');ok+=o;w+=rs.filter(r=>stOf(r)==='wait').length;if(!o&&!blk(d,p)&&!hol(d)&&d>=t)f++}
@@ -887,7 +891,6 @@ $('#fS').innerHTML=SUBJ.map(s=>`<button type="button" class="chip" data-fs="${s}
 $('#fY').innerHTML=WHY.map(s=>`<button type="button" class="chip" data-fy="${s}" aria-pressed="false">${s}</button>`).join('');
 
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(el&&!el.disabled)act(el)});
-addEventListener('scroll',()=>$('#nav').classList.toggle('sc',scrollY>4),{passive:true});
 $('#sDlg').addEventListener('close',()=>{slotNow=null});
 $('#aP').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#aOk').click()}});
 $('#fm').addEventListener('click',e=>{
